@@ -1,0 +1,11 @@
+{
+  "name": "nonlorem",
+  "owner": { "name": "nascorium" },
+  "plugins": [
+    {
+      "name": "nonlorem",
+      "source": "./",
+      "description": "Story continuity assistant: thread map, loose ends and contradictions."
+    }
+  ]
+}

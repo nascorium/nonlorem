@@ -1,0 +1,267 @@
+{
+  "title": "A Herança (exemplo)",
+  "language": "pt",
+  "ending": "Ana descobre que Bento forjou a carta e abre mão da herança para fugir com ele mesmo assim.",
+  "analysis": [
+    {
+      "step": "Texto",
+      "detail": "Recebido em .txt, sem conversão. Nada foi removido: o arquivo começa direto no Capítulo 1."
+    },
+    {
+      "step": "Capítulos",
+      "detail": "O script encontrou 2 capítulos pelos títulos. Não há sumário para conferir."
+    },
+    {
+      "step": "Cenas",
+      "detail": "Regra de ficção: cena nova quando muda o lugar, o tempo salta ou muda o grupo de personagens. 6 cenas."
+    },
+    {
+      "step": "Catálogo",
+      "detail": "5 personagens, 2 tramas, 2 lugares (a casa e o porto), 2 objetos e 2 promessas."
+    },
+    {
+      "step": "Alertas",
+      "detail": "Laço por fio em cada trama e personagem principal e secundário; 1 alerta da IA, os demais vêm das checagens automáticas."
+    }
+  ],
+  "chapters": [
+    {
+      "id": "c1",
+      "order": 1,
+      "title": "Capítulo 1",
+      "hash": "000000000001",
+      "words": 3120
+    },
+    {
+      "id": "c2",
+      "order": 2,
+      "title": "Capítulo 2",
+      "hash": "000000000002",
+      "words": 2875
+    }
+  ],
+  "locations": [
+    {
+      "id": "casa",
+      "name": "Casa da família"
+    },
+    {
+      "id": "porto",
+      "name": "Porto"
+    }
+  ],
+  "characters": [
+    {
+      "id": "ana",
+      "name": "Ana",
+      "aliases": [
+        "Aninha"
+      ],
+      "role": "main",
+      "attributes": [
+        {
+          "key": "olhos",
+          "value": "azuis",
+          "scene": "s1"
+        },
+        {
+          "key": "olhos",
+          "value": "castanhos",
+          "scene": "s5"
+        }
+      ],
+      "note": "Arco do Capítulo 1 ao 2: a busca pela herança se sustenta, mas o final planejado exige que ela descubra quem escreveu a carta, e nada no texto prepara isso."
+    },
+    {
+      "id": "bento",
+      "name": "Bento",
+      "role": "main",
+      "note": "Aparece nos dois capítulos; a fuga fecha bem. Está em dois lugares ao mesmo tempo no flashback, o que precisa de explicação."
+    },
+    {
+      "id": "clara",
+      "name": "Clara",
+      "role": "secondary"
+    },
+    {
+      "id": "dono",
+      "name": "Dono do bar",
+      "role": "minor"
+    },
+    {
+      "id": "rex",
+      "name": "Rex",
+      "kind": "animal",
+      "role": "minor"
+    }
+  ],
+  "plots": [
+    {
+      "id": "heranca",
+      "name": "A herança",
+      "status": "open",
+      "note": "Trama aberta até o fim: o cofre é citado e nunca aberto."
+    },
+    {
+      "id": "fuga",
+      "name": "A fuga",
+      "status": "resolved",
+      "resolved_in": "s6",
+      "note": "Começa e termina no Capítulo 2, sem pontas soltas."
+    }
+  ],
+  "objects": [
+    {
+      "id": "revolver",
+      "name": "revólver do avô",
+      "introduced": "s2",
+      "used_in": []
+    },
+    {
+      "id": "carta",
+      "name": "carta anônima",
+      "introduced": "s1",
+      "used_in": [
+        "s5"
+      ]
+    }
+  ],
+  "promises": [
+    {
+      "id": "q1",
+      "text": "Quem escreveu a carta?",
+      "opened": "s1",
+      "resolved": "s5"
+    },
+    {
+      "id": "q2",
+      "text": "O que há no cofre?",
+      "opened": "s3",
+      "resolved": null
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "chapter": "c1",
+      "order": 1,
+      "time": 1,
+      "time_label": "2010, março",
+      "location": "casa",
+      "characters": [
+        "ana",
+        "clara",
+        "bento"
+      ],
+      "plots": [
+        "heranca"
+      ],
+      "summary": "Leitura do testamento; chega a carta anônima."
+    },
+    {
+      "id": "s2",
+      "chapter": "c1",
+      "order": 2,
+      "time": 2,
+      "time_label": "2010, abril",
+      "location": "porto",
+      "characters": [
+        "bento",
+        "dono"
+      ],
+      "plots": [
+        "fuga"
+      ],
+      "summary": "Bento compra passagens e esconde o revólver do avô."
+    },
+    {
+      "id": "s3",
+      "chapter": "c1",
+      "order": 3,
+      "time": 3,
+      "time_label": "2010, maio",
+      "location": "casa",
+      "characters": [
+        "ana",
+        "bento"
+      ],
+      "plots": [
+        "heranca"
+      ],
+      "summary": "Ana e Bento encontram o cofre trancado."
+    },
+    {
+      "id": "s4",
+      "chapter": "c2",
+      "order": 1,
+      "time": 3,
+      "time_label": "2010, maio",
+      "location": "porto",
+      "characters": [
+        "bento"
+      ],
+      "plots": [
+        "fuga"
+      ],
+      "summary": "Bento negocia com o capitão."
+    },
+    {
+      "id": "s5",
+      "chapter": "c2",
+      "order": 2,
+      "time": 0,
+      "time_label": "1990 (flashback)",
+      "location": "casa",
+      "characters": [
+        "ana"
+      ],
+      "plots": [
+        "heranca"
+      ],
+      "summary": "Flashback: Ana criança vê a letra da carta."
+    },
+    {
+      "id": "s6",
+      "chapter": "c2",
+      "order": 3,
+      "time": 5,
+      "time_label": "2010, junho",
+      "location": "porto",
+      "characters": [
+        "ana",
+        "bento",
+        "rex"
+      ],
+      "plots": [
+        "fuga",
+        "heranca"
+      ],
+      "summary": "Ana e Bento embarcam com o cachorro."
+    }
+  ],
+  "rules": [
+    {
+      "name": "Flashbacks datados",
+      "text": "Toda cena de flashback precisa de time_label com ano."
+    }
+  ],
+  "issues": [
+    {
+      "type": "ending",
+      "severity": "high",
+      "scenes": [
+        "s2",
+        "s5"
+      ],
+      "threads": [
+        "ana",
+        "bento"
+      ],
+      "text": "O flashback revela quem escreveu a carta, mas nada liga a letra a Bento; o final exige que Ana descubra que foi ele.",
+      "suggestions": [
+        "Mostrar Bento escrevendo algo à mão no Capítulo 1.",
+        "Fazer Ana reconhecer a letra numa passagem assinada por Bento no Capítulo 2."
+      ]
+    }
+  ]
+}
