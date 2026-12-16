@@ -31,6 +31,7 @@ deep = dict(s, focus='characters', focus_notes=[{'topic': 'Visão', 'text': 'ok'
             characters=[dict(s['characters'][0], deep=[{'topic': 'Quem é', 'text': 'ok'}])] + s['characters'][1:])
 assert nl.validate(deep) == [], nl.validate(deep)
 assert any('focus' in e for e in nl.validate(dict(s, focus='tudo')))
+assert nl.validate(dict(s, form='script')) == [] and any('form' in e for e in nl.validate(dict(s, form='filme')))
 assert any('"deep"' in e for e in nl.validate(dict(s, characters=[dict(s['characters'][0], deep='texto')] + s['characters'][1:])))
 
 iss = [{'type': 'contradiction', 'threads': ['b', 'a'], 'text': 'x'}]

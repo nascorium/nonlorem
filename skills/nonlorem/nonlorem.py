@@ -68,6 +68,7 @@ def split_chapters(text):
 
 
 FOCUS = ('general', 'characters', 'concepts', 'plots', 'places')
+FORMS = ('book', 'script', 'transcript', 'notes')  # changes the map's words (livro/roteiro, capítulo/sequência)
 
 
 def sections(v):
@@ -135,6 +136,8 @@ def validate(s):
                 errs.append(f'{k}: "deep" de {x.get("id")} deve ser uma lista de {{"topic": texto, "text": texto}}')
     if s.get('focus', 'general') not in FOCUS:
         errs.append(f'focus: use um de {FOCUS}')
+    if s.get('form', 'book') not in FORMS:
+        errs.append(f'form: use um de {FORMS}')
     if not sections(s.get('focus_notes', [])):
         errs.append('focus_notes: deve ser uma lista de {"topic": texto, "text": texto}')
     # the reader never sees chapter/scene ids ("c3" is chapter 2 when the book has an intro); catch them leaking into text

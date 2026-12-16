@@ -32,9 +32,15 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
    4. Tramas: onde cada trama começa, como se desenrola, quem participa e a relação com os conceitos
    5. Lugares e tempos: cada lugar e época, sua relação com personagens, tramas e conceitos, referências e curiosidades
    ```
-   Grave a resposta em `focus` (`general`, `characters`, `concepts`, `plots`, `places`). Se o autor anexou um `story.json` com `focus`, pergunte assim mesmo e diga qual foi o da última vez ("Da última vez foi Personagens; mantenho?"). Toda análise inclui a parte Geral (catálogo, alertas, mapa); o foco **acrescenta** profundidade no tipo escolhido, descrita em "Análise focada" abaixo. Na mesma mensagem, faça também a pergunta do passo 5 se for a primeira análise da história, para o autor responder as duas de uma vez.
+   Na mesma mensagem, confirme **o tipo de texto**. Olhe só o nome do arquivo e a primeira página (cabeçalhos INT./EXT. ou CENA, falas centralizadas com o nome em maiúsculas = roteiro; tempos de fala ou "Fulano:" = transcrição) e diga seu palpite, mesmo que pareça óbvio:
+   ```
+   Tipo de texto: parece um roteiro (cabeçalhos INT./EXT.). Confirma?
+   1. Livro  2. Roteiro  3. Transcrição  4. Anotações
+   ```
+   Grave em `form` (`book`, `script`, `transcript`, `notes`). Isso muda as palavras do mapa (livro/roteiro, capítulo/sequência), então nunca deixe de gravar: sem `form`, o mapa diz "livro". Se o `story.json` anexado já tem `form`, só diga qual é ("Da última vez: Roteiro").
+   Grave a resposta do tipo de análise em `focus` (`general`, `characters`, `concepts`, `plots`, `places`). Se o autor anexou um `story.json` com `focus`, pergunte assim mesmo e diga qual foi o da última vez ("Da última vez foi Personagens; mantenho?"). Toda análise inclui a parte Geral (catálogo, alertas, mapa); o foco **acrescenta** profundidade no tipo escolhido, descrita em "Análise focada" abaixo. Na mesma mensagem, faça também a pergunta do passo 5 se for a primeira análise da história, para o autor responder as duas de uma vez.
 
-1. **Texto puro.** txt/md/fountain/srt servem como estão (no srt, remova números e tempos). docx: `pandoc -t plain` ou leia com suas ferramentas. pdf: `pdftotext -layout` ou leia com suas ferramentas. fdx é XML: extraia os `<Text>`. Salve em `nonlorem/manuscript.txt`. Se o texto não tiver títulos de capítulo (roteiros, transcrições), insira linhas `# Sequência N` nas quebras naturais.
+1. **Texto puro.** txt/md/fountain/srt servem como estão (no srt, remova números e tempos). docx: `pandoc -t plain` ou leia com suas ferramentas. pdf: `pdftotext -layout` ou leia com suas ferramentas. fdx é XML: extraia os `<Text>`. Salve em `nonlorem/manuscript.txt`. Se o texto não tiver títulos de capítulo (roteiros, transcrições), insira linhas `# Sequência N` (em inglês, `# Sequence N`; em anotações, `# Seção N` / `# Section N`) nas quebras naturais.
    - **Tire o que não é história:** folha de rosto, ficha catalográfica, dedicatória, sumário e índice remissivo. As linhas do sumário parecem títulos e virariam capítulos falsos. Notas, prefácios e introduções ficam.
    - **Sumário ou índice, se houver, servem de conferência** (não são obrigatórios): guarde a lista de capítulos deles antes de removê-los. Depois do passo 2, compare com os capítulos que o split achou; se ele juntou, separou ou perdeu algum, corrija os títulos no `manuscript.txt` (linha `# Título` no início do capítulo) e rode o split de novo. Sem sumário, siga com o que o split achar.
    - Se o autor anexou um `story.json` de uma análise anterior, copie para `nonlorem/story.json` antes do passo 2: você parte dele em vez de começar do zero.
@@ -75,7 +81,7 @@ O foco escolhido no passo 0 muda **quanto** você escreve sobre um tipo, não o 
 - **general**: sem `deep`; o `about` de cada item basta.
 
 Regras do dossiê:
-- **Referências externas e curiosidades** vêm do seu conhecimento geral, não do livro: comece o texto com "Fora do livro:" (em inglês, "Outside the book:") e escreva só o que tem certeza (autor, época, fonte histórica, tradução). Na dúvida, deixe de fora. Nunca invente datas, citações ou fontes.
+- **Referências externas e curiosidades** vêm do seu conhecimento geral, não do livro: comece o texto com "Fora do texto:" (em inglês, "Outside the text:") e escreva só o que tem certeza (autor, época, fonte histórica, tradução). Na dúvida, deixe de fora. Nunca invente datas, citações ou fontes.
 - Diferente de `about`, o dossiê pode contar o livro inteiro; o mapa o esconde quando o leitor escolhe "Li até".
 - Sem ids nem termos internos, no idioma da história, como em `note`.
 
@@ -90,7 +96,7 @@ Regras do dossiê:
 Exemplo completo e válido em `SKILL_DIR/example/story.json`. Ids são slugs curtos e estáveis, únicos entre personagens, tramas e lugares (os três viram fios no mapa). Ids de cena curtos e por capítulo: `c3s2` = capítulo 3, cena 2.
 
 ```
-title, language ("pt" | "en"), ending (texto | null)
+title, language ("pt" | "en"), form (book|script|transcript|notes, passo 0), ending (texto | null)
 chapters:   [{id, order, title, hash, words}]   hash e words = o que o split imprimiu
 locations:  [{id, name}]
 characters: [{id, name, aliases[], role: main|secondary|minor|cited, kind?: person|animal|creature|group, exit?: scene_id, confirmed?, note?, about?,
