@@ -76,7 +76,7 @@
   #map { overflow: auto; flex: 1; min-width: 0; touch-action: pan-x pan-y; }  /* one finger scrolls, two pinch (handled in JS) */
   .namebg { fill: var(--paper); }
   header .spacer { flex: 1; }
-  .main { grid-row: 5; } footer { grid-row: 6; }  /* fixed rows: hiding the bars above leaves their rows empty instead of shifting the map */
+  .main { grid-row: 5; grid-column: 1; } footer { grid-row: 6; grid-column: 1; }  /* fixed rows: hiding the bars above leaves their rows empty instead of shifting the map */
   body.nobar .stats, body.nobar .bars, body.nobar .status { display: none; }
   #here { width: 240px; margin: 0 8px; } #here-val { font-size: 12px; min-width: 14em; }
   .bars .bar + .bar { border-top: 0; padding-top: 0; }
@@ -145,6 +145,9 @@
   text.chaptop { font-size: calc(12px * var(--fs, 1)); }
   .edge { stroke: var(--ink2); stroke-linecap: round; }
   .axisbg { fill: var(--paper); stroke: var(--rule); }
+  #info { position: absolute; right: 14px; bottom: 14px; z-index: 5; border-radius: 22px; padding: 6px 16px; min-height: 44px;
+          background: var(--ink); color: var(--card); border-color: var(--ink); box-shadow: 0 4px 14px rgba(60, 45, 20, .3); font-weight: 600; }
+  .nethit { fill: transparent; cursor: grab; touch-action: none; }  /* a finger-sized target around each point */
   .netnode, text.netlab { cursor: grab; touch-action: none; } .netnode { stroke: var(--paper); stroke-width: 1.5; }
   svg.focus .edge:not(.on) { display: none; }
   svg.focus .netnode.on { stroke: var(--ink); stroke-width: 3; } svg.focus text.netlab.on { font-weight: 700; }
@@ -178,6 +181,9 @@
   body.phone #page-body table.pace, body.phone #page-body table.heat { display: block; overflow-x: auto; }
   body.phone footer { padding: 6px 8px 8px; }
   body.phone .strip-head { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  body.phone .bars { grid-row: 5; grid-column: 1; align-self: start; z-index: 7; position: relative; max-height: 100%; overflow: auto;
+                     background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 8px 18px rgba(60, 45, 20, .15); }  /* over the map, not above it */
+  body.phone #t-issues { position: sticky; right: 0; box-shadow: -10px 0 8px var(--soft); }
   body.phone .strip-head > * { flex: none; } body.phone .filters { flex-wrap: nowrap; }  /* one scrolling row, not a column of checkboxes */
   body.phone #prev, body.phone #next { display: none; }
   body.phone .issue { flex-basis: 82vw; }
@@ -187,6 +193,7 @@
   body.land .stats, body.land #caption { display: none; }
   body.land button, body.land details > summary, body.land select { min-height: 36px; }
   body.land #dlg { top: 0; left: auto; width: min(380px, 46vw); max-height: none; border-radius: 12px 0 0 12px; border-top: 0; border-left: 1px solid var(--rule); }
+  body.land footer { padding: 4px 8px; } body.land .strip-head h2 { font-size: 15px; }
   body.land .issue { flex-basis: 44vw; } body.land .clamp { -webkit-line-clamp: 2; }
   /* mobile mode: fingers, not a mouse */
   body.mobile path.hit { stroke-width: 26px; }
@@ -257,6 +264,7 @@
     <div class="dlg-btns"><button id="dlg-min"></button><button id="dlg-close" aria-label="×">×</button></div>
     <div id="dlg-body"></div>
   </aside>
+  <button id="info" hidden></button>
 </div>
 <footer>
   <div class="strip-head">
@@ -332,7 +340,7 @@ const L = {
         selTitle: 'Fios destacados', first: 'Primeira aparição', last: 'Última aparição', count: n => `Aparece em ${n} cena(s)`,
         gap: (n, a, b) => `Maior ausência: ${n} cena(s), entre ${a} e ${b}`, noGap: 'Sem ausências: aparece em cenas seguidas',
         together: n => `Juntos em ${n} cena(s)`, never: 'Nunca aparecem na mesma cena.',
-        help: 'Como ler o mapa', min: 'Ocultar', minTip: 'Oculta o painel e mantém o alerta marcado no mapa',
+        help: 'Como ler o mapa', min: 'Ocultar', minTip: 'Oculta o painel e mantém o alerta marcado no mapa', info: 'ⓘ Detalhes', infoTip: 'Abre o painel do que está selecionado',
         helpBody: ['<b>Símbolos:</b> ● personagem · ■ trama · ▲ conceito · ◆ lugar · ○ citação (alguém só mencionado, que não age). O número entre parênteses é quantas cenas o fio tem até o ponto que o mapa mostra.',
                    '<b>Grade</b> (padrão): o eixo do meio é o {w}, cena a cena (3.2 = {u} 3, cena 2; no alto, {us} em faixas alternadas). Acima, tramas e conceitos; abaixo, personagens, lugares e citações. Cada marca é uma aparição, e o traço vertical liga tudo o que está na mesma cena.',
                    '<b>Fios</b>: cada fio corre da esquerda (início do {w}) para a direita (fim). Trecho forte = presente; fino e claro = ausente. A cápsula junta os fios de uma mesma cena. <b>A altura não significa nada.</b> <b>Agrupar por tipo</b> separa os fios em faixas; <b>Nomes à esquerda / no caminho</b> muda onde os nomes aparecem.',
@@ -409,7 +417,7 @@ const L = {
         selTitle: 'Highlighted threads', first: 'First appearance', last: 'Last appearance', count: n => `Appears in ${n} scene(s)`,
         gap: (n, a, b) => `Longest absence: ${n} scene(s), between ${a} and ${b}`, noGap: 'No absences: appears in consecutive scenes',
         together: n => `Together in ${n} scene(s)`, never: 'They never share a scene.',
-        help: 'How to read the map', min: 'Hide', minTip: 'Hides the panel and keeps the alert marked on the map',
+        help: 'How to read the map', min: 'Hide', minTip: 'Hides the panel and keeps the alert marked on the map', info: 'ⓘ Details', infoTip: 'Opens the panel for what is selected',
         helpBody: ['<b>Symbols:</b> ● character · ■ plot · ▲ concept · ◆ place · ○ citation (someone only mentioned, who does not act). The number in parentheses is how many scenes the thread has up to the point the map shows.',
                    '<b>Grid</b> (default): the middle axis is the {w}, scene by scene (3.2 = {u} 3, scene 2; {us} sit on top, in alternating bands). Plots and concepts above; characters, places and citations below. Each mark is an appearance, and the vertical stroke joins everything in the same scene.',
                    '<b>Threads</b>: each thread runs from left (start of the {w}) to right (end). Strong stretch = present; thin and light = absent. The capsule wraps the threads of one scene. <b>Height means nothing.</b> <b>Group by kind</b> splits the threads into bands; <b>Names on the left / along the way</b> moves the names.',
@@ -480,6 +488,7 @@ $('ending').textContent = S.ending ? `${L.ending} ${S.ending}` : L.noEnding;
 $('help-sum').textContent = '?'; $('help-sum').title = L.help; $('help-sum').setAttribute('aria-label', L.help);
 $('help-body').innerHTML = L.helpBody.map(t => `<p>${t}</p>`).join('');  // fixed strings from L, never story data
 $('dlg-min').textContent = L.min; $('dlg-min').title = L.minTip;
+$('info').textContent = L.info; $('info').title = L.infoTip;
 
 // narrative order: chapter order, then scene order (same rule as nonlorem.py)
 const chapters = Object.fromEntries((S.chapters || []).map(c => [c.id, c]));
@@ -694,7 +703,7 @@ function draw() {
   if (!grid) { el('rect', { x: 0, y: AX - 16, width: W, height: axBot - AX + 16, class: 'axisbg' }, axg); axg.dataset.bottom = axBot; }
   // names on the left live in their own group too, pinned to the left edge while scrolling sideways
   const nmg = grid || leftNames ? el('g', { class: 'namebar' }, svg) : svg;
-  if (nmg !== svg) el('rect', { x: 0, y: 0, width: grid ? LEFT - colw / 2 : x(0) - 4, height: H, class: 'namebg' }, nmg);
+  if (nmg !== svg) el('rect', { x: 0, y: 0, width: grid ? LEFT - colw / 2 : x(0) - 4, height: grid ? H : AX - 16, class: 'namebg' }, nmg);  // Fios: stop above the axis, or it hides the caption below
   const sceneLabel = sc => `${chapters[sc.chapter]?.order ?? '?'}.${sceneNo[sc.id]}`;  // same label in both views, so a scene keeps its name when the order changes
   // narrative: every other chapter gets a shaded band, so chapter boundaries read as vertical stripes
   const band = sc => view === 'narrative' && chapOrder(sc.chapter) % 2 === 0 ? ' band' : '';
@@ -912,7 +921,7 @@ function drawNet(shown, present, k, lc) {
     el('title', {}, halos[kd][1], L.galTip);
   }
   // after a click: only the selection's direct links stay; its neighbors show dimmed, the rest fade out
-  const nb = new Set(), lines = [], nodes = [];
+  const nb = new Set(), lines = [], nodes = [], hits = [];
   for (const [i, j] of E) { if (hl.has(ids[i])) nb.add(ids[j]); if (hl.has(ids[j])) nb.add(ids[i]); }
   for (const [i, j, c] of E) {
     const on = hl.has(ids[i]) || hl.has(ids[j]);
@@ -920,6 +929,9 @@ function drawNet(shown, present, k, lc) {
     el('title', {}, ln, `${tById[ids[i]].name} — ${tById[ids[j]].name}: ${L.shared(c)}`);
     lines.push(ln);
   }
+  // finger-sized targets in a layer under every point, so a point itself always wins the tap over a neighbor's target
+  const hitLayer = el('g', {}, svg);
+  ids.forEach((id, i) => hits.push(el('circle', { r: Math.max(rr[i] + 6, 16), class: 'nethit', 'data-t': id, 'data-i': i }, hitLayer)));
   ids.forEach((id, i) => {
     const t = tById[id], r0 = rr[i], cls = 'netnode' + (nb.has(id) ? ' nb' : ''), g = el('g', { 'data-i': i }, svg);
     const m = t.kind === 'plot' ? el('rect', { x: -r0 * .9, y: -r0 * .9, width: r0 * 1.8, height: r0 * 1.8 }, g)
@@ -935,7 +947,7 @@ function drawNet(shown, present, k, lc) {
   });
   function paint() {
     E.forEach(([i, j], e) => { const l = lines[e]; l.setAttribute('x1', P[i][0]); l.setAttribute('y1', P[i][1]); l.setAttribute('x2', P[j][0]); l.setAttribute('y2', P[j][1]); });
-    nodes.forEach((g, i) => { g.setAttribute('transform', `translate(${P[i][0]} ${P[i][1]})`); netPos[ids[i]] = P[i]; });
+    nodes.forEach((g, i) => { g.setAttribute('transform', `translate(${P[i][0]} ${P[i][1]})`); hits[i].setAttribute('transform', g.getAttribute('transform')); netPos[ids[i]] = P[i]; });
     for (const kd of kinds) {  // each galaxy's glow follows its stars
       const at = ids.map((_, i) => i).filter(i => kOf[i] === kd), cx = at.reduce((a, i) => a + P[i][0], 0) / at.length, cy = at.reduce((a, i) => a + P[i][1], 0) / at.length;
       const rx = Math.max(...at.map(i => Math.abs(P[i][0] - cx) + hw[i])) + 30, ry = Math.max(...at.map(i => Math.abs(P[i][1] + oy - cy) + hh[i])) + 30;
@@ -984,6 +996,8 @@ function drawNet(shown, present, k, lc) {
   });
   const end = () => { if (drag >= 0) { netPin.add(ids[drag]); drag = -1; run(); } grab = null; };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  // touch-action is ignored on SVG shapes, so stop the map from scrolling while a finger holds a point or a galaxy
+  svg.addEventListener('touchmove', e => { if (grab && e.touches.length === 1) e.preventDefault(); }, { passive: false });
   paint();
   $('caption').innerHTML = L.capNet;  // fixed string from L, never story data
   $('touch').textContent = hl.size ? L.hl([...hl].map(id => tById[id]?.name).join(', '), shape === 'net' || MOBILE) : L.hlHint;
@@ -1088,6 +1102,10 @@ function openIssue(k) {
   $('dlg').hidden = false;
 }
 function closeDlg() { $('dlg').hidden = true; select(-1, false); }
+// whenever something is selected and the panel is closed, the floating button brings it back
+function syncInfo() { $('info').hidden = !$('dlg').hidden || !(hl.size || selected >= 0); }
+new MutationObserver(syncInfo).observe($('dlg'), { attributes: true, attributeFilter: ['hidden'] });
+$('info').onclick = () => (hl.size ? openSelection() : openIssue(selected));
 $('dlg-close').onclick = closeDlg;
 $('dlg-min').onclick = () => { $('dlg').hidden = true; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlg').hidden) closeDlg(); });
@@ -1332,10 +1350,10 @@ for (const q of [narrowQ, sideQ]) q.addEventListener('change', () => { layout();
 $('t-bar').textContent = L.foldBar;
 if (document.body.classList.contains('phone') && !location.hash.includes('ui=')) {  // phones open on the map: filters folded, and alerts too when lying down
   fold($('t-bar'), 'nobar', L.unfoldBar, L.foldBar);
-  if (sideQ.matches) fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);
 }
 $('t-bar').onclick = () => fold($('t-bar'), 'nobar', L.unfoldBar, L.foldBar);
 $('t-issues').textContent = L.foldIss; $('t-issues').title = L.foldIssTip; $('t-issues').onclick = () => fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);
+if (sideQ.matches && !location.hash.includes('ui=')) fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);  // after its label is set
 // focused analysis (chosen before the reading): overview, then the dossier of each item, the chosen kind first
 const FOCUS_KIND = { characters: ['char', 'cite'], concepts: ['idea'], plots: ['plot'], places: ['place'] };
 function openFocus() {
@@ -1439,7 +1457,8 @@ $('map').addEventListener('click', e => {
   else { hl.clear(); hl.add(id); }
   $('dlg').hidden = true; selected = -1;
   draw();
-  if (hl.size) openSelection();
+  if (hl.size && !document.body.classList.contains('phone')) openSelection();  // phones keep the map: the panel waits behind the floating button
+  syncInfo();
 });
 
 // summary of the highlighted threads, always measured in reading order
