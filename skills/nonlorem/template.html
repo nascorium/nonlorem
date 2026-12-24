@@ -145,6 +145,9 @@
   text.chaptop { font-size: calc(12px * var(--fs, 1)); }
   .edge { stroke: var(--ink2); stroke-linecap: round; }
   .axisbg { fill: var(--paper); stroke: var(--rule); }
+  text.clk, rect.node { cursor: pointer; } text.clk:hover { fill: var(--accent); text-decoration: underline; } rect.node:hover { stroke: var(--accent); stroke-width: 2.5; }
+  #dlg .link { cursor: pointer; } #dlg .link:hover { color: var(--accent); }
+  .nav { display: flex; gap: 6px; margin: 6px 0 10px; }
   #info { position: absolute; right: 14px; bottom: 14px; z-index: 5; border-radius: 22px; padding: 6px 16px; min-height: 44px;
           background: var(--ink); color: var(--card); border-color: var(--ink); box-shadow: 0 4px 14px rgba(60, 45, 20, .3); font-weight: 600; }
   .nethit { fill: transparent; cursor: grab; touch-action: none; }  /* a finger-sized target around each point */
@@ -236,6 +239,7 @@
 <!-- row 2: how it is drawn -->
 <div class="bar">
   <label id="here-l"><span id="here-lab" class="muted"></span><input type="range" id="here" min="1" step="1"><output id="here-val" class="muted"></output></label>
+  <span role="group" id="order"><button id="o-count" aria-pressed="true"></button><button id="o-first" aria-pressed="false"></button></span>
   <span role="group" id="names" hidden><button id="n-left" aria-pressed="true"></button><button id="n-path" aria-pressed="false"></button></span>
   <button id="f-group" aria-pressed="false" hidden></button>
   <span class="spacer"></span>
@@ -315,8 +319,8 @@ const L = {
         hl: (names, net) => `Destacados: ${names}. ${net ? "Clique" : "Ctrl+clique"} soma ou tira um fio; clique num espaço vazio para limpar.`,
         hlHint: '',
         touch: n => n ? `Se tocam em ${n} cena(s), marcadas em azul.` : 'Não se tocam em nenhuma cena.',
-        capGrid: '<b>Como ler:</b> o eixo do meio é o {w}, cena a cena (3.2 = {u} 3, cena 2). <b>Tramas ■ e conceitos ▲ ficam acima</b>; <b>personagens ●, lugares ◆ e citações ○ abaixo</b>. Cada <b>traço vertical</b> é uma cena e liga tudo o que está nela. ◯ é um conflito (clique para abrir). <b>Clique num nome</b> para destacá-lo; Ctrl+clique soma outros.',
-        capThreads: '<b>Como ler:</b> cada fio é um personagem, trama, conceito, lugar ou citação, da esquerda (início do {w}) para a direita (fim). Tramas são tubos, personagens linhas cheias, conceitos, lugares e citações linhas tracejadas. Trecho forte = presente; fino = ausente. Uma <b>cápsula</b> envolve os fios que estão juntos na mesma cena. <b>A altura não significa nada.</b> Use <b>Agrupar por tipo</b> para separar em faixas.',
+        capGrid: '<b>Como ler:</b> o eixo do meio é o {w}, cena a cena (3.2 = {u} 3, cena 2). <b>Tramas ■ e conceitos ▲ ficam acima</b>; <b>personagens ●, lugares ◆ e citações ○ abaixo</b>. Cada <b>traço vertical</b> é uma cena e liga tudo o que está nela. ◯ é um conflito (clique para abrir). <b>Clique num nome</b> para destacá-lo; Ctrl+clique soma outros. <b>Clique numa cena ou num {u}</b> para ver o resumo.',
+        capThreads: '<b>Como ler:</b> cada fio é um personagem, trama, conceito, lugar ou citação, da esquerda (início do {w}) para a direita (fim). Tramas são tubos, personagens linhas cheias, conceitos, lugares e citações linhas tracejadas. Trecho forte = presente; fino = ausente. Uma <b>cápsula</b> envolve os fios que estão juntos na mesma cena. <b>A altura não significa nada.</b> Use <b>Agrupar por tipo</b> para separar em faixas. <b>Clique numa cena ou num {u}</b> na régua para ver o resumo.',
         mark: { char: '●', plot: '■', place: '◆', cite: '○', idea: '▲' },
         related: 'Mostrar também tudo o que aparece junto com os fios marcados (nomes marcados em negrito)',
         letters: 'Letras', lettersTip: 'Tamanho dos nomes no mapa, independente do zoom: diminua o zoom para ver o {w} todo e aumente as letras para ler',
@@ -333,6 +337,8 @@ const L = {
         stepsChapters: 'Divisão em {us}', stepsCols: ['#', 'Título', 'Palavras', 'Cenas'],
         stepsNote: '{Us} e palavras vêm do script (sempre iguais para o mesmo texto). Cenas, tramas, personagens e lugares vêm da leitura da IA e podem variar entre análises feitas do zero.',
         showAll: 'Mostrar tudo', showAllTip: 'Liga todos os tipos e fios, limpa destaques e fecha o painel',
+        oCount: 'Mais cenas primeiro', oCountTip: 'Ordena os fios pelo número de cenas, do maior para o menor',
+        oFirst: 'Ordem de entrada', oFirstTip: 'Ordena os fios pela primeira cena em que aparecem',
         nLeft: 'Nomes à esquerda', nLeftTip: 'Todos os fios começam na margem esquerda, com o nome ao lado', nPath: 'Nomes no caminho', nPathTip: 'Cada fio começa na primeira cena em que aparece; o nome se repete ao longo dele',
         grid: 'Grade', gridTip: 'Uma linha por fio, uma coluna por cena: o mais fácil de ler', threadsV: 'Fios', threadsTip: 'Os fios se aproximam quando se encontram: bom para poucos fios',
         net: 'Rede', netTip: 'Nuvem de relações: quem aparece junto com quem, sem linha do tempo', shared: n => `${n} cena(s) juntos`,
@@ -355,6 +361,8 @@ const L = {
         shown: (a, b) => `${a} de ${b}`, exp: 'Exportar', expTitle: 'Exportar alertas filtrados', copy: 'Copiar', copied: 'Copiado',
         download: 'Baixar .md', expHint: 'Se os botões não funcionarem aqui, selecione o texto e copie (Ctrl+C).', filters: 'Filtros', all: 'todas',
         what: 'O quê', where: 'Onde', who: 'Quem', scenes: 'Cenas envolvidas', sugg: 'Sugestões', scene: 'cena',
+        sceneT: 'Cena', prev: '‹ Anterior', next: 'Próxima ›', introHere: 'aparece aqui', usedHere: 'é usado aqui', openedHere: 'aberta aqui',
+        resolvedHere: 'respondida aqui', chapHint: 'Toque ou clique numa cena para ver o resumo.', noSummary: 'Sem resumo.', alertsHere: 'Alertas',
         ai: 'apontado pela IA', check: 'checagem automática', high: 'gravidade alta', medium: 'gravidade média', low: 'gravidade baixa',
         types: { contradiction: 'Contradição', vanished: 'Personagem que some', unused_object: 'Objeto esquecido', open_promise: 'Promessa sem resposta',
                  open_plot: 'Trama em aberto', ending: 'Conflito com o final', structure: 'Estrutura', repetition: 'Repetição', motivation: 'Motivação', rule: 'Regra' },
@@ -392,8 +400,8 @@ const L = {
         hl: (names, net) => `Highlighted: ${names}. ${net ? "Click" : "Ctrl+click"} adds or removes a thread; click an empty spot to clear.`,
         hlHint: '',
         touch: n => n ? `They meet in ${n} scene(s), marked in blue.` : 'They never meet.',
-        capGrid: '<b>How to read:</b> the middle axis is the {w}, scene by scene (3.2 = {u} 3, scene 2). <b>Plots ■ and concepts ▲ sit above</b>; <b>characters ●, places ◆ and citations ○ below</b>. Each <b>vertical stroke</b> is a scene and joins everything in it. ◯ is a conflict (click to open). <b>Click a name</b> to highlight it; Ctrl+click adds others.',
-        capThreads: '<b>How to read:</b> each thread is a character, plot, concept, place or citation, from left (start of the {w}) to right (end). Plots are tubes, characters solid lines, concepts, places and citations dashed lines. Strong stretch = present; thin = absent. A <b>capsule</b> wraps the threads that share a scene. <b>Height means nothing.</b> Use <b>Group by kind</b> to split them into bands.',
+        capGrid: '<b>How to read:</b> the middle axis is the {w}, scene by scene (3.2 = {u} 3, scene 2). <b>Plots ■ and concepts ▲ sit above</b>; <b>characters ●, places ◆ and citations ○ below</b>. Each <b>vertical stroke</b> is a scene and joins everything in it. ◯ is a conflict (click to open). <b>Click a name</b> to highlight it; Ctrl+click adds others. <b>Click a scene or a {u}</b> to see its summary.',
+        capThreads: '<b>How to read:</b> each thread is a character, plot, concept, place or citation, from left (start of the {w}) to right (end). Plots are tubes, characters solid lines, concepts, places and citations dashed lines. Strong stretch = present; thin = absent. A <b>capsule</b> wraps the threads that share a scene. <b>Height means nothing.</b> Use <b>Group by kind</b> to split them into bands. <b>Click a scene or a {u}</b> on the axis to see its summary.',
         mark: { char: '●', plot: '■', place: '◆', cite: '○', idea: '▲' },
         related: 'Also show everything that appears together with the checked threads (checked names in bold)',
         letters: 'Text', lettersTip: 'Size of the names on the map, independent of zoom: zoom out to see the whole {w} and enlarge the text to read it',
@@ -410,6 +418,8 @@ const L = {
         stepsChapters: '{Us} found', stepsCols: ['#', 'Title', 'Words', 'Scenes'],
         stepsNote: '{Us} and words come from the script (always the same for the same text). Scenes, plots, characters and places come from the AI reading and can vary between analyses made from scratch.',
         showAll: 'Show all', showAllTip: 'Turns on every type and thread, clears highlights and closes the panel',
+        oCount: 'Most scenes first', oCountTip: 'Sorts the threads by number of scenes, most first',
+        oFirst: 'First to appear', oFirstTip: 'Sorts the threads by the first scene they appear in',
         nLeft: 'Names on the left', nLeftTip: 'Every thread starts at the left margin, with its name beside it', nPath: 'Names along the way', nPathTip: 'Each thread starts at its first scene; its name repeats along it',
         grid: 'Grid', gridTip: 'One row per thread, one column per scene: the easiest to read', threadsV: 'Threads', threadsTip: 'Threads come together when they meet: good for a few threads',
         net: 'Network', netTip: 'Cloud of relations: who appears with whom, no timeline', shared: n => `${n} scene(s) together`,
@@ -432,6 +442,8 @@ const L = {
         shown: (a, b) => `${a} of ${b}`, exp: 'Export', expTitle: 'Export filtered alerts', copy: 'Copy', copied: 'Copied',
         download: 'Download .md', expHint: 'If the buttons do not work here, select the text and copy it (Ctrl+C).', filters: 'Filters', all: 'all',
         what: 'What', where: 'Where', who: 'Who', scenes: 'Scenes involved', sugg: 'Suggestions', scene: 'scene',
+        sceneT: 'Scene', prev: '‹ Previous', next: 'Next ›', introHere: 'appears here', usedHere: 'is used here', openedHere: 'opened here',
+        resolvedHere: 'answered here', chapHint: 'Tap or click a scene to see its summary.', noSummary: 'No summary.', alertsHere: 'Alerts',
         ai: 'found by AI', check: 'automatic check', high: 'high severity', medium: 'medium severity', low: 'low severity',
         types: { contradiction: 'Contradiction', vanished: 'Character disappears', unused_object: 'Forgotten object', open_promise: 'Unanswered promise',
                  open_plot: 'Open plot', ending: 'Conflicts with the ending', structure: 'Structure', repetition: 'Repetition', motivation: 'Motivation', rule: 'Rule' },
@@ -530,7 +542,7 @@ const scenesOf = (chId, id) => narr.filter(sc => sc.chapter === chId && (sc.loca
 const SEV = ['high', 'medium', 'low'], SEV_COLOR = { high: '#c0392b', medium: '#d68910', low: '#7f8c8d' };
 const issues = [...DATA.issues].sort((a, b) => SEV.indexOf(a.severity) - SEV.indexOf(b.severity));
 const GRID_COLW = 30, ROWH0 = 20;
-let shape = 'grid', names = 'left', grouped = false;  // names: Fios labels at the left margin, or along each thread  // grid (one row per thread) reads best with many threads; 'threads' is the storyline view
+let shape = 'grid', names = 'left', grouped = false, order = 'count';  // order: rows by most scenes, or by first appearance  // names: Fios labels at the left margin, or along each thread  // grid (one row per thread) reads best with many threads; 'threads' is the storyline view
 const COLW = 96, GAP0 = 36, TIGHT0 = 16, TOP = 40, LEFT0 = 190, NS = 'http://www.w3.org/2000/svg';
 let view = 'narrative', selected = -1;
 const picked = new Set();
@@ -633,7 +645,8 @@ function draw() {
   const k = textScale / zoom, g = Math.max(1, k);
   // spacing shrinks with the zoom down to what one line of text needs (about 18 px on screen at 100% letters), never less
   const ROWH = Math.max(ROWH0, 18 * k), TIGHT = Math.max(TIGHT0, 16 * k), GAP = Math.max(GAP0, 18 * k);
-  const LEFT = Math.max(LEFT0, Math.max(0, ...threads.map(t => label(t).length)) * 7 * k + 40);
+  const LEAD = leftNames ? 70 : 0;  // room for the lead-in curves between the ordered names and the first scene
+  const LEFT = Math.max(LEFT0, Math.max(0, ...threads.map(t => label(t).length)) * 7 * k + 40) + LEAD;
   if (shape === 'net') { drawNet(shown, present, k, lc); applyFilter(); select(selected, false); return; }
   // grid + narrative: full chapter titles go on top, slanted, so they never get cut to "Capítu…"
   const slant = grid && view === 'narrative';
@@ -642,8 +655,10 @@ function draw() {
   // grid columns stretch to fill the visible width (28-56 px), so short books are not a tiny map in a white page
   const colw = grid ? Math.max(GRID_COLW, Math.min(56, Math.floor(($('map').clientWidth / zoom - LEFT - RIGHT) / Math.max(cols.length, 1)))) : COLW;
 
-  const live = shown.filter(t => span[t.id][0] >= 0).sort((a, b) => span[a.id][0] - span[b.id][0]);
-  const Y = Object.fromEntries(live.map(t => [t.id, []]));
+  // row order, chosen by the reader: most scenes first, or in the order they first appear (ties keep the catalog order)
+  const first = Object.fromEntries(shown.map(t => [t.id, present.findIndex(p => p.has(t.id))]));
+  const live = shown.filter(t => span[t.id][0] >= 0).sort(order === 'first' ? (a, b) => first[a.id] - first[b.id] : (a, b) => cnt[b.id] - cnt[a.id]);
+  const Y = Object.fromEntries(live.map(t => [t.id, []])), Y0 = {};
   let maxY = TOP, seq = [];
   const heads = [];  // grid: one fixed row per thread, grouped by kind under a heading
   const fGroups = !grid && grouped ? ['plot', 'idea', 'char', 'place', 'cite'].map(kd => live.filter(t => t.kind === kd)).filter(g => g.length) : [live];
@@ -666,6 +681,7 @@ function draw() {
     for (const g of fGroups) {
       if (grouped) { heads.push([g[0].kind, top]); top += ROWH; }
       let bot = top;
+      if (leftNames) g.forEach((t, j) => { Y0[t.id] = top + j * ROWH; bot = Math.max(bot, Y0[t.id]); });
       seq = [];
       cols.forEach((sc, i) => {
         seq = seq.filter(id => span[id][1] >= i);
@@ -703,7 +719,7 @@ function draw() {
   if (!grid) { el('rect', { x: 0, y: AX - 16, width: W, height: axBot - AX + 16, class: 'axisbg' }, axg); axg.dataset.bottom = axBot; }
   // names on the left live in their own group too, pinned to the left edge while scrolling sideways
   const nmg = grid || leftNames ? el('g', { class: 'namebar' }, svg) : svg;
-  if (nmg !== svg) el('rect', { x: 0, y: 0, width: grid ? LEFT - colw / 2 : x(0) - 4, height: grid ? H : AX - 16, class: 'namebg' }, nmg);  // Fios: stop above the axis, or it hides the caption below
+  if (nmg !== svg) el('rect', { x: 0, y: 0, width: grid ? LEFT - colw / 2 : x(0) - LEAD - 4, height: grid ? H : AX - 16, class: 'namebg' }, nmg);  // Fios: stop above the axis, or it hides the caption below
   const sceneLabel = sc => `${chapters[sc.chapter]?.order ?? '?'}.${sceneNo[sc.id]}`;  // same label in both views, so a scene keeps its name when the order changes
   // narrative: every other chapter gets a shaded band, so chapter boundaries read as vertical stripes
   const band = sc => view === 'narrative' && chapOrder(sc.chapter) % 2 === 0 ? ' band' : '';
@@ -711,7 +727,7 @@ function draw() {
     const r = el('rect', { class: 'col' + band(sc) + (touch.includes(sc.id) ? ' touch' : ''), x: x(i) - colw / 2, y: 0, width: colw, height: AX, 'data-scene': sc.id }, svg);
     const time = sc.time_label ? ` · ${sc.time_label}` : '';
     el('title', {}, r, `${chapters[sc.chapter]?.title || ''} · ${L.scene} ${sceneNo[sc.id]}${time}\n${sc.summary || ''}`);
-    if (!grid) el('text', { x: x(i), y: AX, 'text-anchor': 'middle' }, axg, sceneLabel(sc));
+    if (!grid) el('text', { x: x(i), y: AX, 'text-anchor': 'middle', class: 'clk', 'data-open-scene': sc.id }, axg, sceneLabel(sc));
   });
   // second axis row: chapter brackets (narrative) or time labels (chronology)
   if (view === 'narrative') {
@@ -723,17 +739,17 @@ function draw() {
         el('path', { d: `M${x0} ${AX + 8}v6H${x1}v-6`, stroke: '#9aa0a6', fill: 'none' }, axg);
         const max = Math.max(3, Math.floor((x1 - x0) / (6.5 * k)));
         const short = title.length > max ? title.slice(0, max - 1) + '…' : title;
-        el('title', {}, el('text', { x: (x0 + x1) / 2, y: AX + 28, 'text-anchor': 'middle', class: 'chap' }, axg, short), title);
+        el('title', {}, el('text', { x: (x0 + x1) / 2, y: AX + 28, 'text-anchor': 'middle', class: 'chap clk', 'data-open-chap': cols[a].chapter }, axg, short), title);
       } else {
         const tx = x(a) - 4, ty = TOP + CH - 6;
         el('path', { d: `M${x0} ${ty + 4}H${x1}`, class: 'chapline' }, svg);
-        el('title', {}, el('text', { x: tx, y: ty, class: 'chaptop', transform: `rotate(-40 ${tx} ${ty})` }, svg,
+        el('title', {}, el('text', { x: tx, y: ty, class: 'chaptop clk', 'data-open-chap': cols[a].chapter, transform: `rotate(-40 ${tx} ${ty})` }, svg,
                           title.length > CHMAX ? title.slice(0, CHMAX - 1) + '…' : title), title);
       }
       a = b + 1;
     }
   } else {
-    cols.forEach((sc, i) => el('text', { x: x(i), y: AX + 20, 'text-anchor': 'start', class: 'chap',
+    cols.forEach((sc, i) => el('text', { x: x(i), y: AX + 20, 'text-anchor': 'start', class: 'chap clk', 'data-open-scene': sc.id,
                                          transform: `rotate(30 ${x(i)} ${AX + 20})` }, axg, sc.time_label || ''));
   }
   el('text', { x: LEFT - colw / 2, y: H - 12, class: 'axis' }, svg, view === 'chrono' ? L.axisC : L.axisN);
@@ -748,7 +764,7 @@ function draw() {
       const ys = live.filter(t => present[i].has(t.id)).map(t => Y[t.id][0]);
       if (ys.length) el('path', { class: 'comb', d: `M ${x(i)} ${Math.min(axisY, ...ys)} V ${Math.max(axisY, ...ys)}` }, svg);
       const lab = sceneLabel(sc), w = Math.max(16, lab.length * 6.5 + 8) * k, nh = 16 * k;
-      el('title', {}, el('rect', { class: 'node', x: x(i) - w / 2, y: axisY - nh / 2, width: w, height: nh, rx: nh / 2 }, svg),
+      el('title', {}, el('rect', { class: 'node', 'data-open-scene': sc.id, x: x(i) - w / 2, y: axisY - nh / 2, width: w, height: nh, rx: nh / 2 }, svg),
          `${chapters[sc.chapter]?.title || ''} · ${L.scene} ${sceneNo[sc.id]}
 ${sc.summary || ''}`);
       el('text', { x: x(i), y: axisY + 3.5 * k, 'text-anchor': 'middle', class: 'nodetext' }, svg, lab);
@@ -773,6 +789,10 @@ ${sc.summary || ''}`);
     const [f, l] = span[t.id];
     // a segment is solid only between two scenes where the thread is present; across absences it fades almost out
     let solid = f === l ? `M ${x(f)} ${Y[t.id][f]} l 0.01 0` : '', ghost = '';
+    if (leftNames) {  // lead-in from the name, solid if the thread is in the first scene
+      const y0 = Y0[t.id], y1 = Y[t.id][0], seg = `M ${x(0) - LEAD} ${y0} C ${x(0) - LEAD / 2} ${y0}, ${x(0) - LEAD / 2} ${y1}, ${x(0)} ${y1}`;
+      if (present[0].has(t.id)) solid += seg; else ghost += seg;
+    }
     for (let i = f + 1; i <= l; i++) {
       const seg = `M ${x(i - 1)} ${Y[t.id][i - 1]} C ${x(i - 1) + colw / 2} ${Y[t.id][i - 1]}, ${x(i) - colw / 2} ${Y[t.id][i]}, ${x(i)} ${Y[t.id][i]}`;
       if (present[i - 1].has(t.id) && present[i].has(t.id)) solid += seg; else ghost += seg;
@@ -824,7 +844,7 @@ ${sc.summary || ''}`);
     el('text', { x: LEFT - colw / 2 - 8, y: Y[t.id][0] + 4 * k, 'text-anchor': 'end', class: lc(t), 'data-hit': t.id, style: 'cursor:pointer' }, nmg, label(t));
   }
   else if (leftNames) for (const t of live) {
-    el('text', { x: x(0) - 12, y: Y[t.id][0] + 4 * k, 'text-anchor': 'end', class: lc(t), 'data-hit': t.id, style: 'cursor:pointer' }, nmg, label(t));
+    el('text', { x: x(0) - LEAD - 8, y: Y0[t.id] + 4 * k, 'text-anchor': 'end', class: lc(t), 'data-hit': t.id, style: 'cursor:pointer' }, nmg, label(t));
   }
   else for (const t of live) {
     const [f, l] = span[t.id];
@@ -1071,6 +1091,7 @@ if (DATA.diff) { $('diff').hidden = false; $('diff').textContent = L.diff(DATA.d
 // non-modal, so the map stays usable while the details are open
 function openIssue(k) {
   const it = issues[k], body = $('dlg-body');
+  lastOpen = () => openIssue(k);
   select(k, true);
   body.replaceChildren(h('h2', '', typeName(it)), h('div', 'row', `${L[it.severity] || ''} · ${L[it.source] || ''}`));
   if (it.threads?.length) { const r = h('div', 'row'); r.append(h('b', '', L.who + ': '), whoText(it)); body.appendChild(r); }
@@ -1101,11 +1122,75 @@ function openIssue(k) {
   }
   $('dlg').hidden = false;
 }
-function closeDlg() { $('dlg').hidden = true; select(-1, false); }
-// whenever something is selected and the panel is closed, the floating button brings it back
-function syncInfo() { $('info').hidden = !$('dlg').hidden || !(hl.size || selected >= 0); }
+function closeDlg() { $('dlg').hidden = true; if (selected >= 0) lastOpen = null; select(-1, false); }
+// the floating button reopens the last panel (threads, alert, scene or chapter) while the panel is closed
+let lastOpen = null;
+function syncInfo() { $('info').hidden = !$('dlg').hidden || !lastOpen; }
 new MutationObserver(syncInfo).observe($('dlg'), { attributes: true, attributeFilter: ['hidden'] });
-$('info').onclick = () => (hl.size ? openSelection() : openIssue(selected));
+$('info').onclick = () => lastOpen?.();
+
+// a scene or a chapter clicked on the axis: what happens there, who is in it, and what it opens or closes
+const navRow = (list, at, open) => {
+  const r = h('div', 'nav'), a = h('button', '', L.prev), b = h('button', '', L.next);
+  a.disabled = at <= 0; b.disabled = at >= list.length - 1;
+  a.onclick = () => open(list[at - 1]); b.onclick = () => open(list[at + 1]);
+  r.append(a, b); return r;
+};
+const markCols = ids => document.querySelectorAll('#map .col').forEach(r => r.classList.toggle('hl', ids.includes(r.dataset.scene)));
+function sceneWho(sc) {
+  const all = [...(sc.characters || []), ...(sc.plots || []), ...(sc.concepts || []), ...(sc.location ? [sc.location] : [])];
+  return ['char', 'plot', 'idea', 'place', 'cite'].map(kd => [L.kinds[kd], [...new Set(all.filter(id => tById[id]?.kind === kd))].map(id => tById[id].name)]).filter(([, v]) => v.length);
+}
+function alertsIn(ids) {
+  const ul = h('ul');
+  issues.forEach((it, k) => {
+    if (!(it.scenes || []).some(id => ids.includes(id))) return;
+    const li = h('li', 'link'); li.append(h('b', '', typeName(it) + ': '), it.text); li.onclick = () => openIssue(k); ul.appendChild(li);
+  });
+  return ul.children.length ? [h('h3', '', `${L.alertsHere} (${ul.children.length})`), ul] : [];
+}
+function openScene(id) {
+  const sc = sceneById[id]; if (!sc) return;
+  const body = $('dlg-body'), at = narr.indexOf(sc), ch = chapters[sc.chapter];
+  select(-1, false); lastOpen = () => openScene(id);
+  body.replaceChildren(h('h2', '', `${L.sceneT} ${ch?.order ?? '?'}.${sceneNo[id]}`));
+  const chap = h('div', 'row link'); chap.append(h('b', '', up1(fu) + ': '), ch?.title || ''); chap.onclick = () => openChapter(sc.chapter);
+  body.append(chap);
+  const meta = [sc.time_label, tById[sc.location]?.name].filter(Boolean).join(' · ');
+  if (meta) body.appendChild(h('div', 'row', meta));
+  body.append(navRow(narr, at, s => openScene(s.id)), h('p', '', sc.summary || L.noSummary));
+  for (const [k, v] of sceneWho(sc)) { const r = h('p'); r.append(h('b', '', k + ': '), v.join(', ')); body.appendChild(r); }
+  const extra = h('ul');
+  for (const o of S.objects || []) {
+    if (o.introduced === id) extra.appendChild(h('li', '', `${o.name} — ${L.introHere}`));
+    else if ((o.used_in || []).includes(id)) extra.appendChild(h('li', '', `${o.name} — ${L.usedHere}`));
+  }
+  for (const pr of S.promises || []) {
+    if (pr.opened === id) extra.appendChild(h('li', '', `${pr.text} — ${L.openedHere}`));
+    if (pr.resolved === id) extra.appendChild(h('li', '', `${pr.text} — ${L.resolvedHere}`));
+  }
+  if (extra.children.length) body.append(h('h3', '', `${up1(L.st.objects)} · ${up1(L.st.promises)}`), extra);
+  body.append(...alertsIn([id]));
+  $('dlg').hidden = false;
+  markCols([id]);
+}
+function openChapter(cid) {
+  const ch = chapters[cid]; if (!ch) return;
+  const body = $('dlg-body'), scs = narr.filter(s => s.chapter === cid), order = [...(S.chapters || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  select(-1, false); lastOpen = () => openChapter(cid);
+  body.replaceChildren(h('h2', '', ch.title || ''), h('div', 'row', `${(ch.words || 0).toLocaleString(DATA.lang)} ${L.st.words} · ${L.pgScenes(scs.length)}`),
+                       navRow(order, order.indexOf(ch), c => openChapter(c.id)), h('p', 'muted', L.chapHint));
+  const ol = h('ol', 'scenes');
+  for (const sc of scs) {
+    const li = h('li', 'link'); li.append(h('b', '', `${ch.order}.${sceneNo[sc.id]} `), sc.summary || L.noSummary);
+    const who = sceneWho(sc).map(([k, v]) => `${k}: ${v.join(', ')}`).join(' · ');
+    if (who) li.append(h('div', 'muted', who));
+    li.onclick = () => openScene(sc.id); ol.appendChild(li);
+  }
+  body.append(ol, ...alertsIn(scs.map(s => s.id)));
+  $('dlg').hidden = false;
+  markCols(scs.map(s => s.id));
+}
 $('dlg-close').onclick = closeDlg;
 $('dlg-min').onclick = () => { $('dlg').hidden = true; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlg').hidden) closeDlg(); });
@@ -1388,7 +1473,7 @@ $('upto-lab').textContent = L.upto; $('upto-l').title = L.uptoTip;
   // the page reloads to cut the book; everything the author set on screen goes along in the address and comes back
   sel.onchange = () => {
     const ui = { t: [...document.querySelectorAll('[data-kind]:checked')].map(i => i.dataset.kind), p: [...picked], r: $('related').checked,
-                 s: shape, v: view, n: names, g: grouped, z: zoom, x: textScale, hl: [...hl],
+                 s: shape, v: view, n: names, g: grouped, o: order, z: zoom, x: textScale, hl: [...hl],
                  b: document.body.classList.contains('nobar'), i: document.body.classList.contains('noissues') };
     location.hash = [sel.value ? 'ate=' + sel.value : '', 'ui=' + encodeURIComponent(JSON.stringify(ui))].filter(Boolean).join('&');
     location.reload();
@@ -1449,14 +1534,17 @@ document.addEventListener('click', e => document.querySelectorAll('details[open]
 $('map').addEventListener('click', e => {
   if (e.target.closest('.mark')) return;
   if (netDragged) { netDragged = false; return; }  // the click that ends a drag in Rede is not a selection
+  const open = e.target.closest('[data-open-scene], [data-open-chap]');
+  if (open) { open.dataset.openScene ? openScene(open.dataset.openScene) : openChapter(open.dataset.openChap); return; }
   const hit = e.target.closest('[data-hit], [data-t]');
   const id = hit?.dataset.hit || hit?.dataset.t;
-  if (!id) { hl.clear(); $('dlg').hidden = true; selected = -1; draw(); return; }
+  if (!id) { hl.clear(); lastOpen = null; $('dlg').hidden = true; selected = -1; draw(); return; }
   if (e.ctrlKey || e.metaKey || shape === 'net' || MOBILE) hl.has(id) ? hl.delete(id) : hl.add(id);
   else if (hl.size === 1 && hl.has(id)) hl.clear();
   else { hl.clear(); hl.add(id); }
   $('dlg').hidden = true; selected = -1;
   draw();
+  lastOpen = hl.size ? openSelection : null;
   if (hl.size && !document.body.classList.contains('phone')) openSelection();  // phones keep the map: the panel waits behind the floating button
   syncInfo();
 });
@@ -1466,6 +1554,7 @@ const inScene = (sc, id) => (sc.characters || []).includes(id) || (sc.plots || [
 const sceneLine = sc => sceneHead(sc.id) + (sc.summary ? ' — ' + sc.summary : '');
 function openSelection() {
   const body = $('dlg-body'), ids = [...hl];
+  lastOpen = openSelection;
   body.replaceChildren(h('h2', '', L.selTitle));
   for (const id of ids) {
     const t = tById[id], at = narr.map((sc, i) => (inScene(sc, id) ? i : -1)).filter(i => i >= 0);
@@ -1502,7 +1591,7 @@ $('reset').onclick = () => {
   issues.forEach(i => { fSev.add(sevOf(i)); fType.add(typeOf(i)); });
   ['todo', 'done', 'ignored'].forEach(x => fStatus.add(x));
   document.querySelectorAll('.filters input').forEach(cb => { cb.checked = true; });
-  $('dlg').hidden = true; selected = -1;
+  $('dlg').hidden = true; selected = -1; lastOpen = null;
   setZoom(1);
   draw();
 };
@@ -1517,6 +1606,14 @@ function setView(v) {
   try { history.replaceState(null, '', '#' + [upTo ? 'ate=' + upTo : '', v === 'chrono' ? 'chrono' : ''].filter(Boolean).join('&')); } catch { /* sandboxed frame */ }
   draw();
 }
+function setOrder(o) {
+  order = o;
+  $('o-count').setAttribute('aria-pressed', o === 'count');
+  $('o-first').setAttribute('aria-pressed', o === 'first');
+  draw();
+}
+$('o-count').textContent = L.oCount; $('o-count').title = L.oCountTip; $('o-count').onclick = () => setOrder('count');
+$('o-first').textContent = L.oFirst; $('o-first').title = L.oFirstTip; $('o-first').onclick = () => setOrder('first');
 function setNames(n) {
   names = n;
   $('n-left').setAttribute('aria-pressed', n === 'left');
@@ -1537,6 +1634,7 @@ $('all').onclick = () => {
 function setShape(s) {
   shape = s;
   $('names').hidden = $('f-group').hidden = s !== 'threads';
+  $('order').hidden = s === 'net';  // the network has no rows
   $('s-grid').setAttribute('aria-pressed', s === 'grid');
   $('s-threads').setAttribute('aria-pressed', s === 'threads');
   $('s-net').setAttribute('aria-pressed', s === 'net');
@@ -1575,12 +1673,13 @@ if (ui) {
   for (const id of ui.hl || []) if (tById[id]) hl.add(id);
   names = ui.n === 'path' ? 'path' : 'left'; $('n-left').setAttribute('aria-pressed', names === 'left'); $('n-path').setAttribute('aria-pressed', names === 'path');
   grouped = !!ui.g; $('f-group').setAttribute('aria-pressed', String(grouped));
+  order = ui.o === 'first' ? 'first' : 'count'; $('o-count').setAttribute('aria-pressed', order === 'count'); $('o-first').setAttribute('aria-pressed', order === 'first');
   if (ui.b) fold($('t-bar'), 'nobar', L.unfoldBar, L.foldBar);
   if (ui.i) fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);
   textScale = Math.min(2.5, Math.max(0.8, +ui.x || 1)); $('tval').textContent = Math.round(textScale * 100) + '%';
   zoom = Math.min(2, Math.max(0.2, +ui.z || 1)); $('zoom').value = Math.round(zoom * 100); $('zval').textContent = Math.round(zoom * 100) + '%';
   shape = ['grid', 'threads', 'net'].includes(ui.s) ? ui.s : 'grid';
-  $('names').hidden = $('f-group').hidden = shape !== 'threads';
+  $('names').hidden = $('f-group').hidden = shape !== 'threads'; $('order').hidden = shape === 'net';
   ['grid', 'threads', 'net'].forEach(x => $('s-' + x).setAttribute('aria-pressed', x === shape));
 }
 setView((ui ? ui.v === 'chrono' : /chrono/.test(location.hash)) && hasTime ? 'chrono' : 'narrative');
