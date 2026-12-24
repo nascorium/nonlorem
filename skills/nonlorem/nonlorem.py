@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """NonLorem: splits a manuscript into chapters, checks story.json for continuity and draws the thread map (map.html).
 
+  python3 nonlorem.py srt legendas.srt [ep2.srt ...] --out nonlorem/manuscript.txt
+  python3 nonlorem.py lrc faixa1.lrc [faixa2.lrc ...] --out nonlorem/manuscript.txt
   python3 nonlorem.py split manuscript.txt --out nonlorem/chapters [--story nonlorem/story.json]
   python3 nonlorem.py render nonlorem/story.json [--out nonlorem/map.html]
 """
@@ -67,8 +69,81 @@ def split_chapters(text):
     return chapters
 
 
+SRT_TIME = re.compile(r'(\d+):(\d\d):(\d\d)[,.](\d{1,3})\s*-->\s*(\d+):(\d\d):(\d\d)[,.](\d{1,3})')
+SRT_GAP = 3  # seconds of silence between cues that start a new paragraph (a hint for sequence breaks)
+
+
+def srt_span(line):
+    h1, m1, s1, ms1, h2, m2, s2, ms2 = SRT_TIME.search(line).groups()
+    sec = lambda h, m, s, ms: int(h) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, '0')) / 1000
+    return sec(h1, m1, s1, ms1), sec(h2, m2, s2, ms2)
+
+
+def srt_guess(srt, name=''):
+    """Film, episode or song? A hint for step 0 (Claude still confirms with the author): returns (form, reason)."""
+    spans = [srt_span(m.group(0)) for m in SRT_TIME.finditer(srt)]
+    if not spans:
+        return 'transcript', 'sem tempos'
+    minutes = max(e for _, e in spans) / 60
+    sung = len(re.findall(r'^[^\n]*[♪♫]', srt, re.M)) / len(spans)
+    why = f'{minutes:.0f} min, ♪ em {sung:.0%} das falas'
+    if re.search(r'S\d{1,2}\s*E\d{1,3}|\b\d{1,2}x\d{2}\b', name, re.I):
+        return 'episode', why + ', nome de episódio'
+    if sung >= .5 or minutes < 10:  # shortcut: a short film or a music video with spoken parts can fool this; the author confirms
+        return 'lyrics', why
+    return ('episode', why) if minutes < 70 else ('film', why)
+
+
+def srt_to_text(srt):
+    """Subtitles -> plain text: drops cue numbers, times and tags; one line per cue, a blank line at long pauses."""
+    out, last, prev_end = [], None, None
+    for block in re.split(r'\n\s*\n', srt.replace('\r', '')):
+        lines = [l for l in block.strip().split('\n') if l.strip()]
+        i = next((n for n, l in enumerate(lines) if SRT_TIME.search(l)), None)
+        if i is None:
+            continue
+        start, end = srt_span(lines[i])
+        text = ' '.join(re.sub(r'<[^>]*>|\{[^}]*\}', '', l).strip() for l in lines[i + 1:]).strip()
+        if not text or (text == last and start < prev_end):  # rolling auto-captions repeat the cue still on screen; a sung repeat comes after it
+            continue
+        if prev_end is not None and start - prev_end >= SRT_GAP:
+            out.append('')
+        out.append(text)
+        last, prev_end = text, end
+    return '\n'.join(out) + '\n'
+
+
+LRC_TIME = re.compile(r'\[(\d+):(\d\d)(?:[.:](\d+))?\]')
+LRC_META = re.compile(r'^\[([a-z#]+):(.*)\]$', re.I)
+
+
+def lrc_to_text(lrc, name=''):
+    """Song lyrics (.lrc) -> "# title" + plain text: drops time and metadata tags, sorts lines by time
+    (a chorus tagged with several times is repeated), an empty timed line becomes a stanza break."""
+    title, rows, t = name, [], 0.0
+    for n, line in enumerate(lrc.replace('\r', '').split('\n')):
+        line = line.strip()
+        meta = LRC_META.match(line)
+        if meta and not LRC_TIME.match(line):
+            if meta.group(1).lower() == 'ti' and meta.group(2).strip():
+                title = meta.group(2).strip()
+            continue
+        times = [int(m) * 60 + int(s) + float('0.' + (f or '0')) for m, s, f in LRC_TIME.findall(line)]
+        text = re.sub(r'<\d+:\d\d(?:[.:]\d+)?>', '', LRC_TIME.sub('', line)).strip()  # also drops word-by-word timing
+        if not times and not text:  # blank untimed lines carry no timing, so no stanza break either
+            continue
+        for t in times or [t]:  # untimed lines stay after the last timed one
+            rows.append((t, n, text))
+    out = []
+    for _, _, text in sorted(rows):
+        if text or (out and out[-1]):
+            out.append(text)
+    body = '\n'.join(out).strip()
+    return (f'# {title}\n\n' if title else '') + body + '\n'
+
+
 FOCUS = ('general', 'characters', 'concepts', 'plots', 'places')
-FORMS = ('book', 'script', 'transcript', 'notes')  # changes the map's words (livro/roteiro, capítulo/sequência)
+FORMS = ('book', 'script', 'transcript', 'notes', 'lyrics', 'film', 'episode')  # changes the map's words (livro/roteiro, capítulo/sequência)
 
 
 def sections(v):
@@ -268,6 +343,37 @@ def cmd_split(a):
     print(f'{len(chapters)} capítulos em {out}')
 
 
+def read_subs(path):
+    raw = Path(path).read_bytes()
+    try:
+        return raw.decode('utf-8-sig')
+    except UnicodeDecodeError:  # older subtitle and lyrics files are often Windows-1252
+        return raw.decode('cp1252', errors='replace')
+
+
+def cmd_lrc(a):
+    text = '\n'.join(lrc_to_text(read_subs(f), Path(f).stem) for f in a.lrc)  # one "# title" chapter per song
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(text, encoding='utf-8')
+    print(f'{len(a.lrc)} música(s), {len(text.split())} palavras -> {a.out}')
+
+
+FORM_PT = {'lyrics': 'letra de música', 'film': 'filme', 'episode': 'episódio de série', 'transcript': 'transcrição'}
+
+
+def cmd_srt(a):
+    parts = []
+    for f in a.srt:
+        srt = read_subs(f)
+        form, why = srt_guess(srt, Path(f).name)
+        print(f'{Path(f).name}: parece {FORM_PT[form]} (form "{form}"; {why})')
+        parts.append((f'# {Path(f).stem}\n\n' if len(a.srt) > 1 else '') + srt_to_text(srt))  # several files: one chapter each
+    text = '\n'.join(parts)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(text, encoding='utf-8')
+    print(f'{len(text.split())} palavras, {text.count(chr(10) * 2)} pausas longas -> {a.out}')
+
+
 def cmd_render(a):
     s = load(a.story)
     errs = validate(s)
@@ -300,6 +406,14 @@ def main():
     sp.add_argument('--out', required=True)
     sp.add_argument('--story')
     sp.set_defaults(fn=cmd_split)
+    tp = sub.add_parser('srt', help='converte legendas .srt em texto puro (sem números nem tempos)')
+    tp.add_argument('srt', nargs='+')
+    tp.add_argument('--out', required=True)
+    tp.set_defaults(fn=cmd_srt)
+    lp = sub.add_parser('lrc', help='converte letras de música .lrc em texto puro, um capítulo por música')
+    lp.add_argument('lrc', nargs='+')
+    lp.add_argument('--out', required=True)
+    lp.set_defaults(fn=cmd_lrc)
     rp = sub.add_parser('render', help='valida, checa e desenha map.html')
     rp.add_argument('story')
     rp.add_argument('--out')

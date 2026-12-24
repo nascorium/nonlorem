@@ -46,4 +46,17 @@ text = 'Título\n\nParte I\n\nCapítulo 1\nAna chegou.\nParte da casa estava vaz
 chs = nl.split_chapters(text)
 assert [c['title'] for c in chs] == ['(início)', 'Parte I / Capítulo 1', 'CAPÍTULO 2: Fim', 'Epílogo'], [c['title'] for c in chs]
 assert nl.split_chapters(text.replace('Bento saiu.', 'Bento  saiu.'))[2]['hash'] == chs[2]['hash']  # whitespace does not count as a change
+srt = '1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Clara:</i> Quem\r\nestá aí?\r\n\r\n2\r\n00:00:02,000 --> 00:00:03,000\r\n<i>Clara:</i> Quem\r\nestá aí?\r\n\r\n3\r\n00:00:09,000 --> 00:00:10,000\r\n{\\an8}Silêncio.\r\n'
+assert nl.srt_to_text(srt) == 'Clara: Quem está aí?\n\nSilêncio.\n', repr(nl.srt_to_text(srt))  # no numbers/times/tags, repeats dropped, pause -> blank line
+lrc = '[ti:Clara]\n[ar:Banda]\n[00:05.00]Ela partiu\n[00:10.00][00:30.00]Volta, <00:11.00>Clara\n[00:20.00]\n[00:21.00]Ninguém viu\n'
+assert nl.lrc_to_text(lrc, 'faixa1') == '# Clara\n\nEla partiu\nVolta, Clara\n\nNinguém viu\nVolta, Clara\n', repr(nl.lrc_to_text(lrc))  # chorus repeats at each time
+assert nl.lrc_to_text('[00:01.00]Oi\n', 'faixa1').startswith('# faixa1')  # no [ti:]: file name
+assert nl.validate(dict(s, form='lyrics')) == [] and nl.validate(dict(s, form='film')) == []
+cue = lambda n, a, b, x: f'{n}\n00:{a} --> 00:{b}\n{x}\n\n'
+sung = cue(1, '00:01,000', '00:03,000', '♪ Volta ♪') + cue(2, '00:03,500', '00:05,000', '♪ Volta ♪')
+assert nl.srt_to_text(sung) == '♪ Volta ♪\n♪ Volta ♪\n'  # a sung repeat is not a rolling caption
+assert nl.srt_guess(sung)[0] == 'lyrics'
+film = cue(1, '00:01,000', '00:03,000', 'Oi.') + cue(2, '95:00,000', '95:02,000', 'Fim.')
+assert nl.srt_guess(film)[0] == 'film' and nl.srt_guess(film, 'Serie.S01E02.srt')[0] == 'episode'
+assert nl.srt_guess(cue(1, '00:01,000', '00:03,000', 'Oi.') + cue(2, '42:00,000', '42:02,000', 'Fim.'))[0] == 'episode'
 print('ok')

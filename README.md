@@ -2,9 +2,9 @@
 
 **PT** · [EN](#english)
 
-Assistente de continuidade para histórias, como skill do Claude. Você entrega um livro, roteiro, transcrição ou anotações; ele cataloga personagens, tramas, objetos e promessas, desenha um **mapa de fios** (visão narrativa e cronológica) e aponta **pontas soltas, contradições** e o que impede o final planejado. Depois de uma revisão, refaz o mapa só com os capítulos alterados.
+Assistente de continuidade para histórias, como skill do Claude. Você entrega um livro, roteiro, transcrição, legenda de filme ou série, letra de música ou anotações; ele cataloga personagens, tramas, objetos e promessas, desenha um **mapa de fios** (visão narrativa e cronológica) e aponta **pontas soltas, contradições** e o que impede o final planejado. Depois de uma revisão, refaz o mapa só com os capítulos alterados.
 
-Formatos: txt, md, fountain, srt, docx, pdf, fdx. O script usa só a biblioteca padrão do Python.
+Formatos: txt, md, fountain, srt (filme, episódio ou música, identificados automaticamente), lrc (letras de música), docx, pdf, fdx. O script usa só a biblioteca padrão do Python.
 
 ## Instalação
 
@@ -26,9 +26,9 @@ Peça em linguagem natural: "mapeie a continuidade do meu livro", "ache pontas s
 
 ## English
 
-NonLorem is a story-continuity assistant packaged as a Claude skill. Give it a book, screenplay, transcript or notes; it catalogs characters, plotlines, objects and promises, draws a **thread map** (narrative and chronological views) and flags **loose ends, contradictions** and whatever blocks your planned ending. After a revision it only re-maps the changed chapters.
+NonLorem is a story-continuity assistant packaged as a Claude skill. Give it a book, screenplay, transcript, film or TV subtitles, song lyrics or notes; it catalogs characters, plotlines, objects and promises, draws a **thread map** (narrative and chronological views) and flags **loose ends, contradictions** and whatever blocks your planned ending. After a revision it only re-maps the changed chapters.
 
-Formats: txt, md, fountain, srt, docx, pdf, fdx. The script uses only the Python standard library.
+Formats: txt, md, fountain, srt (film, episode or song, detected automatically), lrc (song lyrics), docx, pdf, fdx. The script uses only the Python standard library.
 
 ### Install
 

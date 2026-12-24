@@ -1,6 +1,6 @@
 ---
 name: nonlorem
-description: NonLorem, assistente de continuidade para histórias. Lê um livro, roteiro, transcrição ou anotações, cataloga personagens, tramas, objetos e promessas, desenha um mapa de fios (visão narrativa e cronológica) e aponta pontas soltas, contradições e o que impede o final planejado. Refaz o mapa só com os capítulos alterados após revisões. Use quando o usuário pedir para mapear, analisar continuidade, achar furos de roteiro ou pontas soltas, atualizar o mapa da história, definir o final, ou falar em NonLorem. Also triggers in English: story map, plot holes, loose ends, continuity check.
+description: NonLorem, assistente de continuidade para histórias. Lê um livro, roteiro, transcrição, legenda de filme ou série, letra de música ou anotações, cataloga personagens, tramas, objetos e promessas, desenha um mapa de fios (visão narrativa e cronológica) e aponta pontas soltas, contradições e o que impede o final planejado. Refaz o mapa só com os capítulos alterados após revisões. Use quando o usuário pedir para mapear, analisar continuidade, achar furos de roteiro ou pontas soltas, atualizar o mapa da história, definir o final, ou falar em NonLorem. Also triggers in English: story map, plot holes, loose ends, continuity check, song lyrics, subtitles.
 ---
 
 # NonLorem
@@ -9,7 +9,7 @@ Você transforma uma história num catálogo estruturado (`story.json`). O scrip
 
 Rode o script com `python3` (no Windows, `py`). `SKILL_DIR` é a pasta deste arquivo. Se não souber o caminho, ache pelo nome do script: `dirname "$(find / -name nonlorem.py -not -path '*/proc/*' 2>/dev/null | head -1)"`.
 
-Formatos aceitos: txt, md, fountain, srt, docx, pdf, fdx (ver passo 1). Para responder perguntas sobre a skill, não precisa rodar nada.
+Formatos aceitos: txt, md, fountain, srt, lrc (letras de música), docx, pdf, fdx (ver passo 1). Para responder perguntas sobre a skill, não precisa rodar nada.
 
 ## Pasta de trabalho
 
@@ -32,15 +32,15 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
    4. Tramas: onde cada trama começa, como se desenrola, quem participa e a relação com os conceitos
    5. Lugares e tempos: cada lugar e época, sua relação com personagens, tramas e conceitos, referências e curiosidades
    ```
-   Na mesma mensagem, confirme **o tipo de texto**. Olhe só o nome do arquivo e a primeira página (cabeçalhos INT./EXT. ou CENA, falas centralizadas com o nome em maiúsculas = roteiro; tempos de fala ou "Fulano:" = transcrição) e diga seu palpite, mesmo que pareça óbvio:
+   Na mesma mensagem, confirme **o tipo de texto**. Olhe só o nome do arquivo e a primeira página (cabeçalhos INT./EXT. ou CENA, falas centralizadas com o nome em maiúsculas = roteiro; tempos de fala ou "Fulano:" = transcrição; arquivos .lrc ou versos curtos com refrão = letra de música). **Legenda (.srt) pode ser de filme, de episódio de série ou só de uma música:** rode o comando `srt` do passo 1 antes de perguntar, porque ele imprime um palpite por arquivo (duração, falas com ♪, nome tipo `S01E02`); junte a isso o que o texto mostra (diálogo entre várias pessoas = filme/episódio; versos com refrão que volta = música). Letra de música também chega sem legenda nenhuma, como texto colado ou .txt: reconheça pelos versos e pelo refrão. e diga seu palpite, mesmo que pareça óbvio:
    ```
    Tipo de texto: parece um roteiro (cabeçalhos INT./EXT.). Confirma?
-   1. Livro  2. Roteiro  3. Transcrição  4. Anotações
+   1. Livro  2. Roteiro  3. Transcrição  4. Anotações  5. Letra de música  6. Filme  7. Episódio de série
    ```
-   Grave em `form` (`book`, `script`, `transcript`, `notes`). Isso muda as palavras do mapa (livro/roteiro, capítulo/sequência), então nunca deixe de gravar: sem `form`, o mapa diz "livro". Se o `story.json` anexado já tem `form`, só diga qual é ("Da última vez: Roteiro").
+   Grave em `form` (`book`, `script`, `transcript`, `notes`, `lyrics`, `film`, `episode`). Isso muda as palavras do mapa (livro/roteiro, capítulo/sequência), então nunca deixe de gravar: sem `form`, o mapa diz "livro". Se o `story.json` anexado já tem `form`, só diga qual é ("Da última vez: Roteiro").
    Grave a resposta do tipo de análise em `focus` (`general`, `characters`, `concepts`, `plots`, `places`). Se o autor anexou um `story.json` com `focus`, pergunte assim mesmo e diga qual foi o da última vez ("Da última vez foi Personagens; mantenho?"). Toda análise inclui a parte Geral (catálogo, alertas, mapa); o foco **acrescenta** profundidade no tipo escolhido, descrita em "Análise focada" abaixo. Na mesma mensagem, faça também a pergunta do passo 5 se for a primeira análise da história, para o autor responder as duas de uma vez.
 
-1. **Texto puro.** txt/md/fountain/srt servem como estão (no srt, remova números e tempos). docx: `pandoc -t plain` ou leia com suas ferramentas. pdf: `pdftotext -layout` ou leia com suas ferramentas. fdx é XML: extraia os `<Text>`. Salve em `nonlorem/manuscript.txt`. Se o texto não tiver títulos de capítulo (roteiros, transcrições), insira linhas `# Sequência N` (em inglês, `# Sequence N`; em anotações, `# Seção N` / `# Section N`) nas quebras naturais.
+1. **Texto puro.** txt/md/fountain servem como estão. srt (legendas): `python3 SKILL_DIR/nonlorem.py srt arquivo.srt --out nonlorem/manuscript.txt` tira números, tempos e tags, junta cada fala numa linha, deixa uma linha em branco nas pausas longas (3 s ou mais), boas candidatas a quebra de sequência, e imprime o palpite de tipo (passo 0). Vários episódios de uma temporada: passe todos, na ordem (`ep1.srt ep2.srt ...`); cada um vira um capítulo `# nome-do-arquivo`, que você pode renomear para o título do episódio. lrc (letras de música sincronizadas): `python3 SKILL_DIR/nonlorem.py lrc faixa1.lrc faixa2.lrc --out nonlorem/manuscript.txt`, com as faixas na ordem do álbum; tira tempos e metadados, repete o refrão onde ele toca, separa estrofes com linha em branco e abre cada música com `# Título` (do `[ti:]` ou do nome do arquivo). Letra sem tempos (txt) serve como está: ponha `# Título` antes de cada música. Numa música só, insira `# Parte N` (en: `# Part N`) a cada bloco de estrofes que muda a cena ou o tempo. Como extrair uma letra está em "Letra de música" (Regras). docx: `pandoc -t plain` ou leia com suas ferramentas. pdf: `pdftotext -layout` ou leia com suas ferramentas. fdx é XML: extraia os `<Text>`. Salve em `nonlorem/manuscript.txt`. Se o texto não tiver títulos de capítulo (roteiros, transcrições), insira linhas `# Sequência N` (em inglês, `# Sequence N`; em anotações, `# Seção N` / `# Section N`) nas quebras naturais.
    - **Tire o que não é história:** folha de rosto, ficha catalográfica, dedicatória, sumário e índice remissivo. As linhas do sumário parecem títulos e virariam capítulos falsos. Notas, prefácios e introduções ficam.
    - **Sumário ou índice, se houver, servem de conferência** (não são obrigatórios): guarde a lista de capítulos deles antes de removê-los. Depois do passo 2, compare com os capítulos que o split achou; se ele juntou, separou ou perdeu algum, corrija os títulos no `manuscript.txt` (linha `# Título` no início do capítulo) e rode o split de novo. Sem sumário, siga com o que o split achar.
    - Se o autor anexou um `story.json` de uma análise anterior, copie para `nonlorem/story.json` antes do passo 2: você parte dele em vez de começar do zero.
@@ -96,7 +96,7 @@ Regras do dossiê:
 Exemplo completo e válido em `SKILL_DIR/example/story.json`. Ids são slugs curtos e estáveis, únicos entre personagens, tramas e lugares (os três viram fios no mapa). Ids de cena curtos e por capítulo: `c3s2` = capítulo 3, cena 2.
 
 ```
-title, language ("pt" | "en"), form (book|script|transcript|notes, passo 0), ending (texto | null)
+title, language ("pt" | "en"), form (book|script|transcript|notes|lyrics|film|episode, passo 0), ending (texto | null)
 chapters:   [{id, order, title, hash, words}]   hash e words = o que o split imprimiu
 locations:  [{id, name}]
 characters: [{id, name, aliases[], role: main|secondary|minor|cited, kind?: person|animal|creature|group, exit?: scene_id, confirmed?, note?, about?,
@@ -121,6 +121,13 @@ Regras que alimentam as checagens automáticas:
 - `attributes` registra fatos físicos e fixos (olhos, idade, profissão, cicatriz) e a cena onde aparecem. Valores diferentes para a mesma chave viram contradição, a menos que a mudança seja proposital (`"change": true`).
 - `exit` marca a saída de cena intencional (morte, partida). Sem ela, personagem `main`/`secondary` que some antes dos últimos 25% das cenas gera alerta. Use `minor` para figurantes.
 - `cited` é para quem só é **mencionado ou citado** e não age na história: autores e autoridades invocados (Cícero, Aristóteles), figuras históricas lembradas, alguém de quem se fala mas que nunca entra em cena. Ponha o id nas cenas onde é citado. O mapa os mostra numa categoria própria, "Citações", e as checagens de personagem os ignoram. Na dúvida, pergunte-se: ele faz ou fala algo **dentro** da cena? Se não, é `cited`.
+- **Letra de música (`form: lyrics`).** A música também tem trama, e o mapa a desenha:
+  - **Cenas** = estrofes ou blocos que mudam de lugar, tempo ou situação (o refrão que volta igual entra na cena onde toca, sem cena própria). Em `summary`, conte o que acontece, não cite o verso.
+  - **Atores** = `characters`: o eu lírico (quem canta; `name` como a letra o deixa ver, ex.: "Eu lírico (o amante abandonado)"), o "você" a quem ele fala e quem age na história cantada. Use `about` para dizer quem é cada um.
+  - **Trama** = `plots`: o que acontece ou muda entre eles (o abandono, a volta, a vingança), com `status` e `resolved_in` como num livro. O refrão que reaparece costuma ser uma `promise` ou o centro de uma trama.
+  - **Referências** = `cited`: tudo que a letra evoca sem pôr em cena, não só pessoas: outras músicas e artistas, livros, filmes, mitos e figuras bíblicas, fatos históricos, lugares lembrados uma vez, marcas e gírias de época. Use `kind` (`person`, `work`, `place`, `event`, `myth`) e em `about` explique a referência e por que ela importa ali ("Ícaro, do mito grego: quem voou perto demais do sol; aqui, o amor que arriscou demais"). Na letra, o mapa chama essa categoria de "Referências".
+  - Imagens e símbolos que voltam (a chuva, o trem) vão em `concepts`; `locations` seguem a regra de 2 cenas ou mais. Num álbum, cada faixa é um capítulo, e os fios atravessam as faixas (álbum conceitual).
+  - Em filme e episódio (`film`, `episode`), a legenda só traz falas: deduza lugares e quem está em cena pelo diálogo e, na dúvida, deixe sem `location`.
 - `about` (personagens, tramas, lugares, conceitos): uma frase **sem spoiler** dizendo quem é ou o que é, como na primeira vez que o leitor encontra. Para `cited`, diga quem é a figura e por que é citada ali ("Orador romano, citado sobre a guerra justa"). Alimenta a ficha e o Glossário do mapa. `note` é outra coisa: o que a sua análise concluiu, e pode revelar o resto do livro.
 - `concepts`, em não ficção (ensaio, tratado, manual): as ideias que o livro define e retoma (no *A Arte da Guerra*: engano, terreno, espiões). Marque em `scene.concepts` as cenas onde a ideia é **desenvolvida**, não só nomeada de passagem. Conceito não substitui trama: em não ficção, **trama** é uma linha de argumento ou um caso que atravessa capítulos e chega (ou não) a uma conclusão, como "por que a guerra deve ser breve" ou "a disputa entre o general e o soberano"; **conceito** é uma ideia que o livro define e reutiliza. Um tratado costuma ter as duas: registre as linhas de argumento em `plots` (com `status` e `resolved_in`) e as ideias em `concepts`. Ids únicos junto com personagens, tramas e lugares.
 - `objects` só para objetos com peso narrativo (arma de Tchekhov), não para todo objeto citado.

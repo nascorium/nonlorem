@@ -422,14 +422,19 @@ const L = {
 // the text's form (story.form) picks the words: livro/roteiro, capítulo/sequência; pt nouns chosen so the fixed sentences still agree
 const FORMS = {
   pt: { book: ['livro', 'capítulo', 'capítulos', 'cap.'], script: ['roteiro', 'sequência', 'sequências', 'seq.'],
-        transcript: ['texto', 'sequência', 'sequências', 'seq.'], notes: ['texto', 'seção', 'seções', 'seç.'] },
+        transcript: ['texto', 'sequência', 'sequências', 'seq.'], notes: ['texto', 'seção', 'seções', 'seç.'],
+        lyrics: ['texto', 'parte', 'partes', 'pt.'], film: ['filme', 'sequência', 'sequências', 'seq.'],
+        episode: ['episódio', 'sequência', 'sequências', 'seq.'] },
   en: { book: ['book', 'chapter', 'chapters', 'ch.'], script: ['script', 'sequence', 'sequences', 'seq.'],
-        transcript: ['transcript', 'sequence', 'sequences', 'seq.'], notes: ['text', 'section', 'sections', 'sec.'] },
+        transcript: ['transcript', 'sequence', 'sequences', 'seq.'], notes: ['text', 'section', 'sections', 'sec.'],
+        lyrics: ['lyrics', 'part', 'parts', 'pt.'], film: ['film', 'sequence', 'sequences', 'seq.'],
+        episode: ['episode', 'sequence', 'sequences', 'seq.'] },
 }[DATA.lang];
 const [fw, fu, fus, fua] = FORMS[DATA.story.form] || FORMS.book, up1 = t => t[0].toUpperCase() + t.slice(1);
 const W = { w: fw, u: fu, us: fus, ua: fua, U: up1(fu), Us: up1(fus) };
 (function fill(o) { for (const k in o) { if (typeof o[k] === 'string') o[k] = o[k].replace(/\{(w|u|us|ua|U|Us)\}/g, (_, x) => W[x]); else if (o[k] && typeof o[k] === 'object') fill(o[k]); } })(L);
 const S = DATA.story;
+if (S.form === 'lyrics') L.kinds.cite = DATA.lang === 'en' ? 'References' : 'Referências';  // in a song, cited = its references
 // concepts (non-fiction ideas) ride in each scene's plots list, so every view counts them like any other thread
 for (const sc of S.scenes || []) if (sc.concepts?.length) sc.plots = [...(sc.plots || []), ...sc.concepts];
 // "Li até": a reader's spoiler-free map stops at the chapter they reached (#ate=N in the address, survives reloads)
