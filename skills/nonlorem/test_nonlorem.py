@@ -73,4 +73,13 @@ assert nl.srt_guess(sung)[0] == 'lyrics'
 film = cue(1, '00:01,000', '00:03,000', 'Oi.') + cue(2, '95:00,000', '95:02,000', 'Fim.')
 assert nl.srt_guess(film)[0] == 'film' and nl.srt_guess(film, 'Serie.S01E02.srt')[0] == 'episode'
 assert nl.srt_guess(cue(1, '00:01,000', '00:03,000', 'Oi.') + cue(2, '42:00,000', '42:02,000', 'Fim.'))[0] == 'episode'
+import json, tempfile, types
+from pathlib import Path
+with tempfile.TemporaryDirectory() as d:
+    st = Path(d, 'story.json'); st.write_text(json.dumps(s), encoding='utf-8')
+    Path(d, 'Ána.png').write_bytes(b'\x89PNG fake'); Path(d, 'ninguem.jpg').write_bytes(b'x')
+    nl.cmd_pics(types.SimpleNamespace(story=str(st), files=[d], credit=None))
+    got = json.loads(st.read_text(encoding='utf-8'))
+    ana = next(c for c in got['characters'] if c['id'] == 'ana')
+    assert ana['image'].startswith('data:image/png;base64,') and nl.validate(got) == [], nl.validate(got)  # name match ignores accents and case
 print('ok')

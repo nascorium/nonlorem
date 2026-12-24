@@ -5,13 +5,16 @@
   python3 nonlorem.py lrc faixa1.lrc [faixa2.lrc ...] --out nonlorem/manuscript.txt
   python3 nonlorem.py split manuscript.txt --out nonlorem/chapters [--story nonlorem/story.json]
   python3 nonlorem.py render nonlorem/story.json [--out nonlorem/map.html]
+  python3 nonlorem.py pics nonlorem/story.json Thor.jpg Doom.png ...   (or a folder)
 """
 import argparse
+import base64
 import datetime
 import hashlib
 import json
 import re
 import sys
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -418,6 +421,39 @@ def cmd_srt(a):
     print(f'{len(text.split())} palavras, {text.count(chr(10) * 2)} pausas longas -> {a.out}')
 
 
+PIC_TYPES = {'.jpg': 'jpeg', '.jpeg': 'jpeg', '.png': 'png', '.gif': 'gif', '.webp': 'webp'}
+
+
+def pic_key(t):
+    return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().lower())
+
+
+def cmd_pics(a):
+    s = load(a.story)
+    items = [x for k in ('characters', 'locations', 'concepts', 'objects') for x in s.get(k, [])]
+    keys = defaultdict(list)  # id, full name and each word of the name -> items; a word counts only if one item has it
+    for x in items:
+        for t in {pic_key(x.get('id', '')), pic_key(x.get('name', ''))} | {pic_key(w) for w in re.split(r'\W+', x.get('name', ''))}:
+            if t:
+                keys[t].append(x)
+    files = [f for p in a.files for f in (sorted(Path(p).iterdir()) if Path(p).is_dir() else [Path(p)])
+             if f.suffix.lower() in PIC_TYPES]
+    for f in files:
+        hit = {id(x): x for x in keys.get(pic_key(f.stem), [])}
+        if len(hit) != 1:
+            print(f'{f.name}: {"nenhum item com esse nome" if not hit else "mais de um item com esse nome"}, renomeie para o id')
+            continue
+        x = next(iter(hit.values()))
+        b = f.read_bytes()
+        if len(b) > 1_500_000:
+            print(f'{f.name}: maior que 1,5 MB, reduza antes (o mapa embute a imagem)')
+            continue
+        x['image'] = f'data:image/{PIC_TYPES[f.suffix.lower()]};base64,' + base64.b64encode(b).decode()
+        x['image_credit'] = a.credit or x.get('image_credit') or 'imagem enviada pelo autor'
+        print(f'{f.name} -> {x["id"]}')
+    Path(a.story).write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding='utf-8')
+
+
 def cmd_render(a):
     s = load(a.story)
     errs = validate(s)
@@ -468,6 +504,11 @@ def main():
     rp.add_argument('story')
     rp.add_argument('--out')
     rp.set_defaults(fn=cmd_render)
+    pp = sub.add_parser('pics', help='embute imagens enviadas pelo autor (arquivo com o nome ou id do item)')
+    pp.add_argument('story')
+    pp.add_argument('files', nargs='+')
+    pp.add_argument('--credit')
+    pp.set_defaults(fn=cmd_pics)
     a = p.parse_args()
     a.fn(a)
 
