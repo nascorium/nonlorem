@@ -52,6 +52,19 @@ lrc = '[ti:Clara]\n[ar:Banda]\n[00:05.00]Ela partiu\n[00:10.00][00:30.00]Volta, 
 assert nl.lrc_to_text(lrc, 'faixa1') == '# Clara\n\nEla partiu\nVolta, Clara\n\nNinguém viu\nVolta, Clara\n', repr(nl.lrc_to_text(lrc))  # chorus repeats at each time
 assert nl.lrc_to_text('[00:01.00]Oi\n', 'faixa1').startswith('# faixa1')  # no [ti:]: file name
 assert nl.validate(dict(s, device='mobile')) == [] and any('device' in e for e in nl.validate(dict(s, device='tablet')))
+tr = {'title': 'The Inheritance', 'characters': {'ana': {'name': 'Ann'}}, 'issues': [{'text': 'Translated.'}]}
+two = dict(s, languages=['pt', 'en'], translations={'en': tr})
+assert nl.validate(two) == [], nl.validate(two)
+en = nl.localize(s, tr)
+assert en['title'] == 'The Inheritance' and next(c for c in en['characters'] if c['id'] == 'ana')['name'] == 'Ann'
+assert en['issues'][0]['text'] == 'Translated.' and en['issues'][0]['scenes'] == s['issues'][0]['scenes']  # by position, other fields kept
+assert any('falta a tradução' in e for e in nl.validate(dict(s, languages=['pt', 'en'])))
+assert any('[en]' in e for e in nl.validate(dict(two, translations={'en': {'scenes': {s['scenes'][0]['id']: {'location': 'nowhere'}}}})))
+pics = dict(s, images='web', characters=[dict(s['characters'][0], image='https://upload.wikimedia.org/x.jpg', sketch='<svg viewBox="0 0 90 120"><path d="M1 1"/></svg>')] + s['characters'][1:])
+assert nl.validate(pics) == [], nl.validate(pics)
+assert any('"image"' in e for e in nl.validate(dict(s, characters=[dict(s['characters'][0], image='javascript:alert(1)')] + s['characters'][1:])))
+assert any('"sketch"' in e for e in nl.validate(dict(s, characters=[dict(s['characters'][0], sketch='<svg onload="x()"></svg>')] + s['characters'][1:])))
+assert nl.validate(dict(s, focus='standard')) == []
 assert nl.validate(dict(s, form='lyrics')) == [] and nl.validate(dict(s, form='film')) == []
 cue = lambda n, a, b, x: f'{n}\n00:{a} --> 00:{b}\n{x}\n\n'
 sung = cue(1, '00:01,000', '00:03,000', '♪ Volta ♪') + cue(2, '00:03,500', '00:05,000', '♪ Volta ♪')

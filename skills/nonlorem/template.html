@@ -146,6 +146,11 @@
   .edge { stroke: var(--ink2); stroke-linecap: round; }
   .axisbg { fill: var(--paper); stroke: var(--rule); }
   text.clk, rect.node { cursor: pointer; } text.clk:hover { fill: var(--accent); text-decoration: underline; } rect.node:hover { stroke: var(--accent); stroke-width: 2.5; }
+  /* a 3x4 picture of the selected item: a reference image, or a pencil sketch on old paper */
+  .pic { float: right; width: 90px; margin: 2px 0 8px 12px; } .pic img { display: block; width: 90px; height: 120px; object-fit: cover; border: 1px solid #cdbb94; border-radius: 3px; background: #efe2bf; box-shadow: 0 2px 6px rgba(60, 45, 20, .18); }
+  .pic.sketch img { object-fit: contain; filter: sepia(.35); } .pic figcaption { font-size: 10px; line-height: 1.3; color: var(--ink2); margin-top: 3px; overflow-wrap: anywhere; }
+  .pic.mini { width: 36px; margin: 0 8px 0 0; float: left; } .pic.mini img { width: 36px; height: 48px; }
+  #dlg h3 { clear: both; } #dlg li { overflow: hidden; }
   #dlg .link { cursor: pointer; } #dlg .link:hover { color: var(--accent); }
   .nav { display: flex; gap: 6px; margin: 6px 0 10px; }
   #info { position: absolute; right: 14px; bottom: 14px; z-index: 5; border-radius: 22px; padding: 6px 16px; min-height: 44px;
@@ -170,6 +175,7 @@
   body.phone .stats b { font-size: 14px; }
   body.phone .bar { padding: 6px 10px; gap: 6px 8px; }
   body.phone .bar .spacer { display: none; }
+  body.phone text.axiscap { display: none; }
   body.phone #types { flex-wrap: wrap; gap: 4px 12px; }
   body.phone #here-l { flex: 1 1 100%; flex-wrap: wrap; } body.phone #here { flex: 1; width: auto; } body.phone #here-val { min-width: 0; flex: 1 1 100%; }
   body.phone #upto { max-width: 55vw; }
@@ -207,9 +213,9 @@
 <header>
   <h1 id="title"></h1>
   <div role="group">
-    <button id="s-grid" aria-pressed="true"></button>
+    <button id="s-grid" aria-pressed="false"></button>
     <button id="s-threads" aria-pressed="false"></button>
-    <button id="s-net" aria-pressed="false"></button>
+    <button id="s-net" aria-pressed="true"></button>
   </div>
   <div role="group">
     <button id="v-narrative" aria-pressed="true"></button>
@@ -226,6 +232,7 @@
   <span id="types"></span>
   <button id="all"></button>
   <details id="pick"><summary id="pick-sum"></summary><div id="pick-body"></div></details>
+  <label id="lang-l" hidden><select id="lang" aria-label="Idioma / Language"></select></label>
   <label id="upto-l"><span id="upto-lab" class="muted"></span><select id="upto"></select></label>
   <span class="spacer"></span>
   <details id="pages" class="menu"><summary id="pages-sum"></summary><div class="menu-body">
@@ -239,7 +246,7 @@
 <!-- row 2: how it is drawn -->
 <div class="bar">
   <label id="here-l"><span id="here-lab" class="muted"></span><input type="range" id="here" min="1" step="1"><output id="here-val" class="muted"></output></label>
-  <span role="group" id="order"><button id="o-count" aria-pressed="true"></button><button id="o-first" aria-pressed="false"></button></span>
+  <span role="group" id="order" hidden><button id="o-count" aria-pressed="false"></button><button id="o-first" aria-pressed="true"></button></span>
   <span role="group" id="names" hidden><button id="n-left" aria-pressed="true"></button><button id="n-path" aria-pressed="false"></button></span>
   <button id="f-group" aria-pressed="false" hidden></button>
   <span class="spacer"></span>
@@ -287,6 +294,10 @@
 </footer>
 <script>
 const DATA = /*DATA*/null;
+// several languages: #lang=xx picks one of the translated copies the script embedded (DATA.alt)
+const LANG = (location.hash.match(/lang=([a-z-]+)/i) || [])[1];
+if (LANG && DATA.alt?.[LANG]) Object.assign(DATA, DATA.alt[LANG]);
+const langHash = () => (LANG && DATA.alt?.[LANG] ? 'lang=' + LANG : '');
 const L = {
   pt: { narrative: 'Narrativa', chrono: 'Cronologia', noTime: 'Nenhuma cena tem data/momento (time): a cronologia seria igual à narrativa.',
         axisN: 'Ordem de leitura →  (cada coluna é uma cena; 3.2 = {u} 3, cena 2; colchete = {u})', axisC: 'Cronologia interna da história →  (cada coluna é uma cena, ordenada pelo momento em que acontece; 3.2 = {u} 3, cena 2)',
@@ -295,7 +306,7 @@ const L = {
         galTip: 'Arraste o nome ou a nuvem para mover o grupo inteiro',
         pgWhen: d => `Análise gerada em ${d}`,
         focusPg: 'Análise focada', focusTip: 'O dossiê da análise escolhida: visão de conjunto e cada item em detalhe',
-        focusName: { general: 'Geral', characters: 'Personagens', concepts: 'Conceitos', plots: 'Tramas', places: 'Lugares e tempos' },
+        focusName: { general: 'Geral', characters: 'Personagens', concepts: 'Conceitos', plots: 'Tramas', places: 'Lugares e tempos', standard: 'Padrão (personagens e tramas)' },
         focusIntro: 'O que a leitura focada encontrou. Trechos que começam com "Fora do texto" vêm de conhecimento geral, não do texto.',
         here: 'Onde estou:', hereAll: 'fim do {w}', hereTip: 'Arraste para andar pelo {w} cena a cena: os fios aparecem conforme entram na história, em todas as visões',
         pages: 'Páginas ▾', zlab: 'Zoom', fitIcon: '⤢', resetIcon: '↺',
@@ -376,7 +387,7 @@ const L = {
         galTip: 'Drag the name or the cloud to move the whole group',
         pgWhen: d => `Analysis generated on ${d}`,
         focusPg: 'Focused analysis', focusTip: 'The dossier of the chosen analysis: overview and each item in detail',
-        focusName: { general: 'General', characters: 'Characters', concepts: 'Concepts', plots: 'Plots', places: 'Places and times' },
+        focusName: { general: 'General', characters: 'Characters', concepts: 'Concepts', plots: 'Plots', places: 'Places and times', standard: 'Default (characters and plots)' },
         focusIntro: 'What the focused reading found. Passages starting with "Outside the text" come from general knowledge, not from the text.',
         here: 'Where I am:', hereAll: 'end of the {w}', hereTip: 'Drag to walk through the {w} scene by scene: threads appear as they enter the story, in every view',
         pages: 'Pages ▾', zlab: 'Zoom', fitIcon: '⤢', resetIcon: '↺',
@@ -542,7 +553,7 @@ const scenesOf = (chId, id) => narr.filter(sc => sc.chapter === chId && (sc.loca
 const SEV = ['high', 'medium', 'low'], SEV_COLOR = { high: '#c0392b', medium: '#d68910', low: '#7f8c8d' };
 const issues = [...DATA.issues].sort((a, b) => SEV.indexOf(a.severity) - SEV.indexOf(b.severity));
 const GRID_COLW = 30, ROWH0 = 20;
-let shape = 'grid', names = 'left', grouped = false, order = 'count';  // order: rows by most scenes, or by first appearance  // names: Fios labels at the left margin, or along each thread  // grid (one row per thread) reads best with many threads; 'threads' is the storyline view
+let shape = 'net', names = 'left', grouped = false, order = 'first';  // order: rows by most scenes, or by first appearance  // names: Fios labels at the left margin, or along each thread  // grid (one row per thread) reads best with many threads; 'threads' is the storyline view
 const COLW = 96, GAP0 = 36, TIGHT0 = 16, TOP = 40, LEFT0 = 190, NS = 'http://www.w3.org/2000/svg';
 let view = 'narrative', selected = -1;
 const picked = new Set();
@@ -567,7 +578,8 @@ const picked = new Set();
 }
 
 // type toggles (they double as the legend) and the thread picker
-const initial = new Set(S.view?.types || ['plot', 'char', 'place']);
+const PHONE0 = S.device === 'mobile' || matchMedia('(max-width: 700px), (orientation: landscape) and (max-height: 520px)').matches;
+const initial = new Set((S.view?.types || ['plot', 'char', 'place']).slice(0, PHONE0 ? 1 : undefined));  // phones: only the first kind the author chose
 for (const kind of ['plot', 'idea', 'char', 'place', 'cite']) {
   if (!threads.some(t => t.kind === kind)) continue;
   const lab = h('label'), cb = h('input');
@@ -752,7 +764,7 @@ function draw() {
     cols.forEach((sc, i) => el('text', { x: x(i), y: AX + 20, 'text-anchor': 'start', class: 'chap clk', 'data-open-scene': sc.id,
                                          transform: `rotate(30 ${x(i)} ${AX + 20})` }, axg, sc.time_label || ''));
   }
-  el('text', { x: LEFT - colw / 2, y: H - 12, class: 'axis' }, svg, view === 'chrono' ? L.axisC : L.axisN);
+  el('text', { x: LEFT - colw / 2, y: H - 12, class: 'axis axiscap' }, svg, view === 'chrono' ? L.axisC : L.axisN);
 
   // grid: a mark sits in every scene where the thread appears; no colored line, so nothing suggests presence between marks
   const xEnd = x(cols.length - 1) + colw / 2;
@@ -1162,8 +1174,8 @@ function openScene(id) {
   for (const [k, v] of sceneWho(sc)) { const r = h('p'); r.append(h('b', '', k + ': '), v.join(', ')); body.appendChild(r); }
   const extra = h('ul');
   for (const o of S.objects || []) {
-    if (o.introduced === id) extra.appendChild(h('li', '', `${o.name} — ${L.introHere}`));
-    else if ((o.used_in || []).includes(id)) extra.appendChild(h('li', '', `${o.name} — ${L.usedHere}`));
+    const li = o.introduced === id ? h('li', '', `${o.name} — ${L.introHere}`) : (o.used_in || []).includes(id) ? h('li', '', `${o.name} — ${L.usedHere}`) : null;
+    if (li) { const f = pic(o, true); if (f) li.prepend(f); extra.appendChild(li); }
   }
   for (const pr of S.promises || []) {
     if (pr.opened === id) extra.appendChild(h('li', '', `${pr.text} — ${L.openedHere}`));
@@ -1438,9 +1450,9 @@ if (document.body.classList.contains('phone') && !location.hash.includes('ui='))
 }
 $('t-bar').onclick = () => fold($('t-bar'), 'nobar', L.unfoldBar, L.foldBar);
 $('t-issues').textContent = L.foldIss; $('t-issues').title = L.foldIssTip; $('t-issues').onclick = () => fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);
-if (sideQ.matches && !location.hash.includes('ui=')) fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);  // after its label is set
+if (document.body.classList.contains('phone') && !location.hash.includes('ui=')) fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);  // phones: alerts folded too (after the label is set)
 // focused analysis (chosen before the reading): overview, then the dossier of each item, the chosen kind first
-const FOCUS_KIND = { characters: ['char', 'cite'], concepts: ['idea'], plots: ['plot'], places: ['place'] };
+const FOCUS_KIND = { characters: ['char', 'cite'], concepts: ['idea'], plots: ['plot'], places: ['place'], standard: ['char', 'plot', 'cite'] };
 function openFocus() {
   const pg = openPage(`${L.focusPg}: ${L.focusName[S.focus] || L.focusName.general}`, L.focusIntro);
   for (const d of S.focus_notes || []) pg.append(h('h2', '', d.topic), h('p', '', d.text));
@@ -1475,10 +1487,26 @@ $('upto-lab').textContent = L.upto; $('upto-l').title = L.uptoTip;
     const ui = { t: [...document.querySelectorAll('[data-kind]:checked')].map(i => i.dataset.kind), p: [...picked], r: $('related').checked,
                  s: shape, v: view, n: names, g: grouped, o: order, z: zoom, x: textScale, hl: [...hl],
                  b: document.body.classList.contains('nobar'), i: document.body.classList.contains('noissues') };
-    location.hash = [sel.value ? 'ate=' + sel.value : '', 'ui=' + encodeURIComponent(JSON.stringify(ui))].filter(Boolean).join('&');
+    location.hash = [LANG_NEXT ?? langHash(), sel.value ? 'ate=' + sel.value : '', 'ui=' + encodeURIComponent(JSON.stringify(ui))].filter(Boolean).join('&');
     location.reload();
   };
+  // language selector: reloads in the chosen language, keeping everything else on screen (same trick as "Li até")
+  const langs = DATA.langs || [];
+  if (langs.length > 1) {
+    const ls = $('lang'), cur = LANG && DATA.alt?.[LANG] ? LANG : langs[0];
+    for (const code of langs) {
+      let name = code;
+      try { name = new Intl.DisplayNames([code], { type: 'language' }).of(code) || code; } catch { /* old browser: show the code */ }
+      ls.appendChild(new Option(name[0].toUpperCase() + name.slice(1), code));
+    }
+    ls.value = cur; $('lang-l').hidden = false;
+    ls.onchange = () => {
+      LANG_NEXT = ls.value === langs[0] ? '' : 'lang=' + ls.value;
+      sel.onchange();
+    };
+  }
 }
+let LANG_NEXT = null;  // set by the language selector just before the reload
 
 let zoom = 1, textScale = 1;
 function setText(s) {
@@ -1552,6 +1580,17 @@ $('map').addEventListener('click', e => {
 // summary of the highlighted threads, always measured in reading order
 const inScene = (sc, id) => (sc.characters || []).includes(id) || (sc.plots || []).includes(id) || sc.location === id;
 const sceneLine = sc => sceneHead(sc.id) + (sc.summary ? ' — ' + sc.summary : '');
+// the item's picture, if the analysis added one; a sketch is shown as an image, so it can never run anything
+function pic(x, mini) {
+  const src = x?.image || (x?.sketch ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x.sketch) : '');
+  if (!src) return null;
+  const f = h('figure', 'pic' + (x.image ? '' : ' sketch') + (mini ? ' mini' : '')), img = h('img');
+  img.src = src; img.alt = x.name || ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+  img.onerror = () => f.remove();  // a link that died: no broken-image icon
+  f.appendChild(img);
+  if (x.image_credit && !mini) f.appendChild(h('figcaption', '', x.image_credit));
+  return f;
+}
 function openSelection() {
   const body = $('dlg-body'), ids = [...hl];
   lastOpen = openSelection;
@@ -1560,6 +1599,7 @@ function openSelection() {
     const t = tById[id], at = narr.map((sc, i) => (inScene(sc, id) ? i : -1)).filter(i => i >= 0);
     body.appendChild(h('h3', '', `${t.name} · ${L.kinds[t.kind]}`));
     const c = byId[id] || {};
+    const f = pic(c); if (f) body.appendChild(f);
     if (c.about) { const r = h('p'); r.append(h('b', '', L.about + ': '), c.about); body.appendChild(r); }
     if (c.attributes?.length) { const r = h('p'); r.append(h('b', '', L.attrs + ': '), [...new Map(c.attributes.map(a => [a.key, `${a.key}: ${a.value}`])).values()].join(' · ')); body.appendChild(r); }
     for (const d of c.deep || []) { const r = h('p'); r.append(h('b', '', d.topic + ': '), d.text); body.appendChild(r); }  // focused analysis dossier
@@ -1603,7 +1643,7 @@ function setView(v) {
   view = v;
   $('v-narrative').setAttribute('aria-pressed', v === 'narrative');
   $('v-chrono').setAttribute('aria-pressed', v === 'chrono');
-  try { history.replaceState(null, '', '#' + [upTo ? 'ate=' + upTo : '', v === 'chrono' ? 'chrono' : ''].filter(Boolean).join('&')); } catch { /* sandboxed frame */ }
+  try { history.replaceState(null, '', '#' + [langHash(), upTo ? 'ate=' + upTo : '', v === 'chrono' ? 'chrono' : ''].filter(Boolean).join('&')); } catch { /* sandboxed frame */ }
   draw();
 }
 function setOrder(o) {
@@ -1682,7 +1722,7 @@ if (ui) {
   $('names').hidden = $('f-group').hidden = shape !== 'threads'; $('order').hidden = shape === 'net';
   ['grid', 'threads', 'net'].forEach(x => $('s-' + x).setAttribute('aria-pressed', x === shape));
 }
-setView((ui ? ui.v === 'chrono' : /chrono/.test(location.hash)) && hasTime ? 'chrono' : 'narrative');
+setView((ui ? ui.v === 'chrono' : true) && hasTime ? 'chrono' : 'narrative');  // opens in Chronology when the story has times
 </script>
 </body>
 </html>

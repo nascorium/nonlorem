@@ -143,8 +143,31 @@ def lrc_to_text(lrc, name=''):
 
 
 DEVICES = ('desktop', 'mobile')  # where the map will mostly be read; mobile = phone layout and touch at any size
-FOCUS = ('general', 'characters', 'concepts', 'plots', 'places')
+FOCUS = ('general', 'characters', 'concepts', 'plots', 'places', 'standard')  # standard = general + characters and plots
+IMAGES = ('web', 'sketch', 'none')  # pictures in the panels: reference images (sketch when none is found), sketches only, none
+SKETCH_BAD = re.compile(r'<\s*(script|foreignObject|iframe|image|use)\b|\bon\w+\s*=|javascript:|href\s*=', re.I)
 FORMS = ('book', 'script', 'transcript', 'notes', 'lyrics', 'film', 'episode')  # changes the map's words (livro/roteiro, capítulo/sequência)
+
+
+def localize(s, tr):
+    """A story in another language: the translation overlay replaces text field by field.
+    Lists of items with ids take {id: {field: text}}; lists without ids (issues, analysis, rules...) take a list in the same order."""
+    out = dict(s)
+    for k, v in tr.items():
+        base = s.get(k)
+        if isinstance(base, list) and isinstance(v, dict):
+            out[k] = [dict(x, **v.get(x.get('id'), {})) if isinstance(x, dict) else x for x in base]
+        elif isinstance(base, list) and isinstance(v, list):
+            out[k] = [dict(b, **o) if isinstance(b, dict) and isinstance(o, dict) else o for b, o in zip(base, v)] + base[len(v):]
+        else:
+            out[k] = v
+    return out
+
+
+def languages(s):
+    """The main language first, then each translation listed in "languages"."""
+    main = s.get('language', 'pt')
+    return [main] + [l for l in s.get('languages', []) if l != main]
 
 
 def sections(v):
@@ -214,8 +237,26 @@ def validate(s):
         errs.append(f'focus: use um de {FOCUS}')
     if s.get('form', 'book') not in FORMS:
         errs.append(f'form: use um de {FORMS}')
+    if s.get('images', 'none') not in IMAGES:
+        errs.append(f'images: use um de {IMAGES}')
+    for k in ('characters', 'locations', 'concepts', 'objects'):  # pictures are shown in the page: only plain images and inert drawings
+        for x in s.get(k, []):
+            img, sk = x.get('image'), x.get('sketch')
+            if img is not None and not (isinstance(img, str) and re.match(r'(https://|data:image/(png|jpe?g|gif|webp);base64,)', img)):
+                errs.append(f'{k}: "image" de {x.get("id")} deve ser um endereço https:// ou data:image/...;base64')
+            if sk is not None and not (isinstance(sk, str) and sk.lstrip().startswith('<svg') and not SKETCH_BAD.search(sk) and len(sk) < 20000):
+                errs.append(f'{k}: "sketch" de {x.get("id")} deve ser um <svg> simples (sem script, links, imagens ou eventos; até 20 mil caracteres)')
     if s.get('device', 'desktop') not in DEVICES:
         errs.append(f'device: use um de {DEVICES}')
+    tr = s.get('translations', {})
+    for lang in languages(s)[1:]:
+        if not isinstance(tr.get(lang), dict):
+            errs.append(f'translations: falta a tradução "{lang}" (listada em languages)')
+        elif 'translations' not in tr[lang]:  # a broken overlay must not break the map in that language
+            errs += [f'[{lang}] {e}' for e in validate(dict(localize(s, tr[lang]), language=lang, languages=[], translations={}))]
+    for lang in tr:
+        if lang not in languages(s):
+            errs.append(f'translations: "{lang}" não está em languages')
     if not sections(s.get('focus_notes', [])):
         errs.append('focus_notes: deve ser uma lista de {"topic": texto, "text": texto}')
     # the reader never sees chapter/scene ids ("c3" is chapter 2 when the book has an intro); catch them leaking into text
@@ -240,7 +281,7 @@ def narrative(s):
 
 def check(s):
     """Deterministic checks (no AI). Expects a story that already passed validate()."""
-    t = T.get(s.get('language'), T['pt'])
+    t = T.get(s.get('language') or 'pt', T['en'])  # other languages: English alerts
     scenes = narrative(s)
     pos = {sc['id']: i for i, sc in enumerate(scenes)}
     n = len(scenes)
@@ -384,13 +425,19 @@ def cmd_render(a):
         print('story.json inválido, corrija antes de desenhar:', *errs, sep='\n  ')
         sys.exit(1)
     issues = [dict(i, source='ai') for i in s.get('issues', [])] + check(s)
-    lang = s.get('language') if s.get('language') in T else 'pt'
+    lang = s.get('language') or 'pt'
+    lang = lang if lang in T else 'en'  # map menus exist in pt and en
     snap, diff = compare(s, issues, datetime.date.today().isoformat())
     s['last_render'] = snap
     Path(a.story).write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding='utf-8')  # carries the baseline to the next version
     if diff:
         print(f"desde {diff['since']}: {len(diff['new'])} alerta(s) novo(s), {len(diff['gone'])} resolvido(s)")
-    data = json.dumps({'story': {k: v for k, v in s.items() if k != 'last_render'}, 'issues': issues, 'lang': lang, 'diff': diff,
+    plain = {k: v for k, v in s.items() if k not in ('last_render', 'translations')}
+    alt = {}
+    for code in languages(s)[1:]:  # one translated copy per extra language; the map switches between them
+        ls = dict(localize(plain, s['translations'][code]), language=code)
+        alt[code] = {'story': ls, 'issues': [dict(i, source='ai') for i in ls.get('issues', [])] + check(ls), 'lang': code if code in T else 'en'}
+    data = json.dumps({'story': plain, 'issues': issues, 'lang': lang, 'diff': diff, 'langs': languages(s), 'alt': alt,
                        'generated': datetime.datetime.now().astimezone().isoformat(timespec='minutes')}, ensure_ascii=False).replace('</', '<\\/')
     html = (HERE / 'template.html').read_text(encoding='utf-8').replace('/*DATA*/null', data)
     out = Path(a.out) if a.out else Path(a.story).with_name('map.html')

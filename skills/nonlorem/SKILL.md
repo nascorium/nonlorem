@@ -23,28 +23,45 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
 
 ## Fluxo (primeira análise ou revisão)
 
-0. **Pergunte o tipo de análise. Obrigatório, sempre, antes de ler o texto.** Não comece a extrair (nem converta o arquivo) sem a resposta, mesmo que o pedido pareça claro. Mande esta lista numerada e espere:
+0. **Perguntas antes da análise. Obrigatório, sempre, antes de ler o texto.** Não comece a extrair (nem converta o arquivo, exceto o comando `srt` para o palpite da pergunta B) sem a resposta, mesmo que o pedido pareça claro. Mande **todas as perguntas numa mensagem só** e espere.
+   **Códigos obrigatórios:** cada pergunta tem uma letra e cada opção o código letra + número (A1, A2, B1...). Nunca numere as opções só com números: respostas como "1 2" ficam ambíguas entre perguntas. A **última opção** das perguntas A e D é o padrão recomendado; marque o padrão de cada pergunta com "(padrão)". O autor pode responder só "padrão" para aceitar todos. Se a resposta ficar ambígua (código que não existe, duas opções onde só cabe uma), pergunte de novo só o que ficou em aberto. Use exatamente este formato, trocando o palpite da pergunta B e as opções de D em não ficção:
    ```
-   Que tipo de análise você quer?
-   1. Geral: continuidade, pontas soltas e contradições de tudo
-   2. Personagens: quem são, importância, personalidade, desenvolvimento, relações, referências e curiosidades
-   3. Conceitos: o que cada conceito é, como move o livro, impactos e o que o autor quis dizer
-   4. Tramas: onde cada trama começa, como se desenrola, quem participa e a relação com os conceitos
-   5. Lugares e tempos: cada lugar e época, sua relação com personagens, tramas e conceitos, referências e curiosidades
+   Responda com os códigos (ex.: A6 B6 C1 D5 E1 E2 F1) ou só "padrão" para aceitar o recomendado em todas.
+
+   A. Que tipo de análise você quer?
+      A1. Geral: continuidade, pontas soltas e contradições de tudo
+      A2. Personagens: quem são, importância, personalidade, desenvolvimento, relações, referências e curiosidades
+      A3. Conceitos: o que cada conceito é, como move o livro, impactos e o que o autor quis dizer
+      A4. Tramas: onde cada trama começa, como se desenrola, quem participa e a relação com os conceitos
+      A5. Lugares e tempos: cada lugar e época, sua relação com personagens, tramas e conceitos, referências e curiosidades
+      A6. Padrão: o geral, com profundidade em personagens e tramas (padrão)
+
+   B. Tipo de texto: parece um filme (legenda de 2 h, diálogo entre várias pessoas). Confirma?
+      B1. Livro  B2. Roteiro  B3. Transcrição  B4. Anotações  B5. Letra de música  B6. Filme  B7. Episódio de série
+      (padrão: o palpite acima)
+
+   C. Onde você vai abrir o mapa?
+      C1. Computador (padrão)  C2. Celular (em pé e deitado)
+
+   D. O que o mapa deve mostrar ao abrir? (pode escolher mais de um)
+      D1. Personagens  D2. Tramas  D3. Lugares  D4. Todos  D5. Personagens e tramas (padrão)
+
+   E. Em que idioma(s) o mapa deve sair? (pode escolher mais de um; o primeiro é o principal)
+      E1. Português  E2. English  E3. Outro: ___
+      (padrão: o idioma do texto)
+
+   F. Quer imagens de personagens, lugares, citações, objetos e conceitos no painel de cada um?
+      F1. Sim: imagem de referência e, quando não achar, um desenho a lápis (padrão)
+      F2. Só desenhos a lápis
+      F3. Sem imagens
    ```
-   Na mesma mensagem, confirme **o tipo de texto**. Olhe só o nome do arquivo e a primeira página (cabeçalhos INT./EXT. ou CENA, falas centralizadas com o nome em maiúsculas = roteiro; tempos de fala ou "Fulano:" = transcrição; arquivos .lrc ou versos curtos com refrão = letra de música). **Legenda (.srt) pode ser de filme, de episódio de série ou só de uma música:** rode o comando `srt` do passo 1 antes de perguntar, porque ele imprime um palpite por arquivo (duração, falas com ♪, nome tipo `S01E02`); junte a isso o que o texto mostra (diálogo entre várias pessoas = filme/episódio; versos com refrão que volta = música). Letra de música também chega sem legenda nenhuma, como texto colado ou .txt: reconheça pelos versos e pelo refrão. e diga seu palpite, mesmo que pareça óbvio:
-   ```
-   Tipo de texto: parece um roteiro (cabeçalhos INT./EXT.). Confirma?
-   1. Livro  2. Roteiro  3. Transcrição  4. Anotações  5. Letra de música  6. Filme  7. Episódio de série
-   ```
-   Grave em `form` (`book`, `script`, `transcript`, `notes`, `lyrics`, `film`, `episode`). Isso muda as palavras do mapa (livro/roteiro, capítulo/sequência), então nunca deixe de gravar: sem `form`, o mapa diz "livro". Se o `story.json` anexado já tem `form`, só diga qual é ("Da última vez: Roteiro").
-   Grave a resposta do tipo de análise em `focus` (`general`, `characters`, `concepts`, `plots`, `places`). Se o autor anexou um `story.json` com `focus`, pergunte assim mesmo e diga qual foi o da última vez ("Da última vez foi Personagens; mantenho?"). Toda análise inclui a parte Geral (catálogo, alertas, mapa); o foco **acrescenta** profundidade no tipo escolhido, descrita em "Análise focada" abaixo. Na mesma mensagem, faça também a pergunta do passo 5 se for a primeira análise da história, para o autor responder as duas de uma vez.
-   Na mesma mensagem, pergunte também **onde o mapa vai ser lido**:
-   ```
-   Onde você vai abrir o mapa?
-   1. Computador  2. Celular (em pé e deitado)
-   ```
-   Grave em `device` (`desktop`, `mobile`). Os dois se ajustam a qualquer tamanho de tela; `mobile` abre direto no mapa e muda o toque: filtros recolhidos, tocar num fio soma ou tira (não existe Ctrl no celular), áreas de toque maiores, pinça para zoom, painel embaixo em pé e na lateral deitado. Se o `story.json` anexado já tem `device`, só diga qual é ("Da última vez: Celular").
+   - **A → `focus`** (`general`, `characters`, `concepts`, `plots`, `places`, `standard`). Toda análise inclui a parte Geral (catálogo, alertas, mapa); o foco **acrescenta** profundidade, descrita em "Análise focada". Se o `story.json` anexado já tem `focus`, pergunte assim mesmo e diga qual foi o da última vez ("Da última vez: A2 Personagens; mantenho?").
+   - **B → `form`** (`book`, `script`, `transcript`, `notes`, `lyrics`, `film`, `episode`). Dê o palpite olhando só o nome do arquivo e a primeira página (cabeçalhos INT./EXT. ou CENA, falas centralizadas com o nome em maiúsculas = roteiro; tempos de fala ou "Fulano:" = transcrição; arquivos .lrc ou versos curtos com refrão = letra de música). **Legenda (.srt) pode ser de filme, de episódio de série ou só de uma música:** rode o comando `srt` do passo 1 antes de perguntar, porque ele imprime um palpite por arquivo (duração, falas com ♪, nome tipo `S01E02`); junte a isso o que o texto mostra (diálogo entre várias pessoas = filme/episódio; versos com refrão que volta = música). Letra de música também chega sem legenda nenhuma, como texto colado ou .txt. O `form` muda as palavras do mapa (livro/roteiro, capítulo/sequência), então nunca deixe de gravar: sem ele, o mapa diz "livro". Se o `story.json` anexado já tem `form`, só diga qual é.
+   - **C → `device`** (`desktop`, `mobile`). Os dois se ajustam a qualquer tamanho de tela; `mobile` abre direto no mapa e muda o toque: filtros e alertas recolhidos, só um tipo de fio ligado, tocar num fio soma ou tira (não existe Ctrl no celular), áreas de toque maiores, pinça para zoom, painel embaixo em pé e na lateral deitado.
+   - **D → `view.types`** (`char`, `plot`, `place`, `idea`, `cite`; D5 = `["char", "plot"]`). Em não ficção, troque as opções por `D1. Conceitos  D2. Citações  D3. Personagens  D4. Todos  D5. Conceitos e citações (padrão)`. Só na primeira análise de uma história; nas revisões, pule D.
+   - **E → `language` e `languages`.** O primeiro idioma é o principal: grave em `language` e escreva todo o catálogo nele. Mais de um: grave a lista em `languages` (o principal primeiro) e faça a tradução do passo 7b; o mapa ganha um seletor de idioma junto com os filtros. Botões e menus do mapa existem em português e inglês; outro idioma traduz o conteúdo e usa os menus em inglês.
+   - **F → `images`** (`web`, `sketch`, `none`); as imagens entram no passo 7c.
+   - Com um `story.json` anexado, as respostas anteriores viram o padrão de cada pergunta ("C1 (da última vez)").
 
 1. **Texto puro.** txt/md/fountain servem como estão. srt (legendas): `python3 SKILL_DIR/nonlorem.py srt arquivo.srt --out nonlorem/manuscript.txt` tira números, tempos e tags, junta cada fala numa linha, deixa uma linha em branco nas pausas longas (3 s ou mais), boas candidatas a quebra de sequência, e imprime o palpite de tipo (passo 0). Vários episódios de uma temporada: passe todos, na ordem (`ep1.srt ep2.srt ...`); cada um vira um capítulo `# nome-do-arquivo`, que você pode renomear para o título do episódio. lrc (letras de música sincronizadas): `python3 SKILL_DIR/nonlorem.py lrc faixa1.lrc faixa2.lrc --out nonlorem/manuscript.txt`, com as faixas na ordem do álbum; tira tempos e metadados, repete o refrão onde ele toca, separa estrofes com linha em branco e abre cada música com `# Título` (do `[ti:]` ou do nome do arquivo). Letra sem tempos (txt) serve como está: ponha `# Título` antes de cada música. Numa música só, insira `# Parte N` (en: `# Part N`) a cada bloco de estrofes que muda a cena ou o tempo. Como extrair uma letra está em "Letra de música" (Regras). docx: `pandoc -t plain` ou leia com suas ferramentas. pdf: `pdftotext -layout` ou leia com suas ferramentas. fdx é XML: extraia os `<Text>`. Salve em `nonlorem/manuscript.txt`. Se o texto não tiver títulos de capítulo (roteiros, transcrições), insira linhas `# Sequência N` (em inglês, `# Sequence N`; em anotações, `# Seção N` / `# Section N`) nas quebras naturais.
    - **Tire o que não é história:** folha de rosto, ficha catalográfica, dedicatória, sumário e índice remissivo. As linhas do sumário parecem títulos e virariam capítulos falsos. Notas, prefácios e introduções ficam.
@@ -64,7 +81,7 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
      - Capítulo curto sem divisão (nota, prefácio, epígrafe longa): 1 cena.
      - Na dúvida, **não** divida.
 4. **Laço por fio (a parte da IA).** Para cada trama e cada personagem `main`/`secondary`, junte as cenas dele em ordem narrativa (releia os trechos se precisar) e procure o que o script não vê: repetições (a mesma cena, explicação ou ideia contada duas vezes sem acrescentar nada; em não ficção é o problema mais comum, então percorra também cada conceito), motivações que não fecham, fatos que se contradizem por sentido, viradas sem preparo, cada regra de `rules`, e, se houver `ending`, tudo que impede a história de chegar a esse final. Em cada fio que percorreu, grave em `note` uma ou duas frases para o autor: o que você verificou e o que concluiu, mesmo quando está tudo certo (ex.: "Arco completo do Capítulo 1 ao 12; a motivação se sustenta, só a virada do Capítulo 5 chega sem preparo."). Aparece na página "Roteiro da análise". Substitua **todas** as entradas antigas de `issues` pelas novas. Cada alerta pode ter até 3 `suggestions` curtas, a menos que o autor peça para não sugerir. Não reescreva o texto do autor, a não ser que ele peça.
-5. **Na primeira análise de uma história, pergunte uma vez** (junto com a pergunta do passo 0) quais tipos o mapa deve mostrar ao abrir, numa lista numerada: `1. Personagens  2. Tramas  3. Lugares  4. Todos` (em não ficção, acrescente `Conceitos` e `Citações`). O autor responde com números (ex.: "1 2") ou "todos". Grave em `view.types` (`char`, `plot`, `place`, `idea`, `cite`). Não pergunte de novo nas revisões; no mapa ele liga e desliga os tipos e escolhe fios específicos.
+5. **Tipos ao abrir:** já perguntado em D, no passo 0. Grave em `view.types`; no mapa o autor liga e desliga os tipos e escolhe fios específicos.
 6. **Conferência final, antes de desenhar.** Reavalie cada item que você encontrou, um por um, voltando ao trecho do texto:
    - **Capítulos e cenas:** a divisão segue a regra do passo 3; o resumo de cada cena descreve o que acontece nela.
    - **Personagens, tramas e lugares:** cada um existe no texto com esse nome; não há duplicados (apelido virando outra pessoa); cada um está nas cenas certas, sem faltar nem sobrar; `role`/`kind` batem com o texto (quem só é citado e nunca age em cena vira `cited`, não personagem); lugares cumprem a regra de 2 ou mais cenas; cada `about` não entrega nada do que vem depois.
@@ -73,8 +90,39 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
    Corrija o `story.json` antes de seguir. Se não der para confirmar algo, deixe de fora em vez de chutar.
    **Desenhar:** `python3 SKILL_DIR/nonlorem.py render nonlorem/story.json`
    Se ele acusar `story.json inválido`, corrija as referências e rode de novo. Ele imprime os alertas (os seus e os das checagens) e grava `map.html`.
-   Antes de desenhar, registre em `analysis` o roteiro do que você fez, um passo por item, para o autor ver no botão "Roteiro da análise" do mapa: **Texto** (formato, como converteu, o que removeu), **Capítulos** (quantos o split achou, se havia sumário e se bateu), **Cenas** (qual regra usou e quantas cenas deu), **Foco** (o tipo de análise escolhido e o que ele acrescentou), **Tipos** (o que o mapa mostra ao abrir), **Catálogo** (quantos personagens, tramas, lugares, e o que ficou de fora e por quê), **Revisão** (capítulos reanalisados e reaproveitados, se partiu de um `story.json` anterior), **Conferência** (o que a conferência final corrigiu ou removeu; diga "nada a corrigir" se for o caso) e **Alertas** (quantos são seus e quantos das checagens). Frases curtas, sem ids.
-7. **Relatório curto:** quantos capítulos foram (re)analisados, os alertas mais graves, o que mudou desde a última vez (o render imprime "desde DATA: N alerta(s) novo(s), M resolvido(s)" quando há versão anterior), e entregue o `map.html` gerado pelo script como arquivo para baixar. Sempre arquivo, nunca artifact: não recrie nem copie o HTML num artifact, porque ele seria reescrito à mão e pode sair diferente ou cortado. Entregue também o `story.json` **depois do render** (ele grava ali a base da próxima comparação) como arquivo para baixar e diga ao autor que, anexando ele na próxima conversa junto com o texto, a análise continua de onde parou em vez de recomeçar. Não cole o JSON.
+   Antes de desenhar, registre em `analysis` o roteiro do que você fez, um passo por item, para o autor ver no botão "Roteiro da análise" do mapa: **Texto** (formato, como converteu, o que removeu), **Capítulos** (quantos o split achou, se havia sumário e se bateu), **Cenas** (qual regra usou e quantas cenas deu), **Foco** (o tipo de análise escolhido e o que ele acrescentou), **Tipos** (o que o mapa mostra ao abrir), **Catálogo** (quantos personagens, tramas, lugares, e o que ficou de fora e por quê), **Revisão** (capítulos reanalisados e reaproveitados, se partiu de um `story.json` anterior), **Conferência** (o que a conferência final corrigiu ou removeu; diga "nada a corrigir" se for o caso), **Verificação** (passo 7: quantos alertas o verificador confirmou, derrubou e o que mudou no catálogo) e **Alertas** (quantos são seus e quantos das checagens). Frases curtas, sem ids.
+7. **Verificação independente dos alertas. Obrigatória, sempre, depois do primeiro render.** Quem achou um problema tende a confirmá-lo; por isso a última palavra é de um verificador que não participou da extração e que tenta **derrubar** cada alerta. Verifique **todos** os alertas que o render imprimiu: os seus (`[.../ai]`) e os das checagens automáticas (`[.../check]`). Os automáticos saem do catálogo, então um alerta errado ali quase sempre é um dado errado no `story.json`: trama marcada `open` que o texto resolve, promessa sem `resolved`, objeto sem `used_in`, personagem sem `exit`, cena faltando num fio.
+   - **Quem verifica:** se o ambiente permite criar subagentes (ferramenta Agent/Task), crie **um** subagente novo, sem o contexto desta conversa, com o pedido abaixo. Sem subagentes, faça você mesmo, como etapa separada: releia cada trecho do zero, como se não tivesse escrito o alerta.
+   - **Pedido ao verificador** (preencha os caminhos e cole a lista de alertas do render):
+     ```
+     Você verifica alertas de continuidade de uma história. Seu trabalho é tentar provar que cada alerta está ERRADO.
+     Texto: <pasta>/nonlorem/chapters/ (um arquivo por capítulo). Catálogo: <pasta>/nonlorem/story.json (só leitura).
+     Para cada alerta: leia os capítulos citados e também os seguintes até o fim da história (a resposta costuma vir depois),
+     e responda numa linha: N | CONFIRMADO ou DERRUBADO | trecho curto do texto que prova | correção no catálogo, se houver
+     (ex.: trama "o plano de Doom" resolvida na Sequência 25, cena 1: status resolved, resolved_in = essa cena).
+     Se não tiver certeza, não use DERRUBADO: escreva INCERTO e diga o que falta. Não edite arquivos.
+     ```
+   - **Aplique o veredito você mesmo** (só um escreve no `story.json`): DERRUBADO de alerta automático = corrija o dado (`status`/`resolved_in`, `resolved`, `used_in`, `exit`, cenas do fio); DERRUBADO de alerta seu = apague-o de `issues`; INCERTO = mantenha o alerta (se for seu, baixe para `low` e diga no `text` o que não deu para confirmar). Nunca apague um alerta automático sem corrigir o dado que o gera: ele voltaria no próximo render.
+   - Rode o `render` de novo e confira que os derrubados sumiram. Se a correção gerou alerta novo, verifique só os novos. Registre o resultado em **Verificação** no `analysis` e rode o `render` uma última vez.
+7b. **Tradução (só se `languages` tiver mais de um idioma), depois da verificação.** Para cada idioma extra, escreva `translations.<código>` com o texto traduzido, sem tocar em ids nem referências. Itens com id vão num objeto por id, só com os campos de texto; listas sem id (`issues`, `analysis`, `rules`, `focus_notes`) vão numa lista na **mesma ordem**, só com os campos de texto:
+   ```
+   "translations": {"en": {
+     "title": "...", "ending": "...",
+     "chapters":   {"c1": {"title": "..."}},
+     "scenes":     {"c1s1": {"summary": "...", "time_label": "..."}},
+     "characters": {"ana": {"name": "...", "about": "...", "note": "...", "deep": [...], "attributes": [... mesma lista, valores traduzidos ...]}},
+     "plots": {...}, "locations": {...}, "concepts": {...}, "objects": {"id": {"name": "..."}}, "promises": {"id": {"text": "..."}},
+     "issues":   [{"text": "...", "suggestions": ["..."]}, ...],
+     "analysis": [{"step": "...", "detail": "..."}, ...],
+     "rules": [...], "focus_notes": [...]
+   }}
+   ```
+   Traduza tudo que o leitor vê; o que faltar aparece no idioma principal. Os alertas automáticos saem traduzidos sozinhos (em português e inglês). Nas revisões, atualize só a tradução do que mudou. Rode o `render`: ele valida cada idioma e acusa referência quebrada como `[en] ...`.
+7c. **Imagens (se `images` for `web` ou `sketch`).** Uma imagem pequena, em formato 3x4, para cada personagem `main`/`secondary` e cada `cited` importante, cada lugar, objeto e conceito. Ela só aparece no painel quando o item é selecionado.
+   - **`web`:** procure uma imagem de referência na internet (o ator no papel, uma pintura, uma foto do lugar ou do objeto, uma ilustração do conceito). Não precisa ser da obra: pode ser uma referência histórica ou de outra obra que mostre o que era. Prefira acervos livres e estáveis (Wikimedia Commons: use o endereço direto do arquivo, `https://upload.wikimedia.org/...`) e grave em `image` (só `https://`) e a fonte e a licença em `image_credit` ("Wikimedia Commons, CC BY-SA 4.0"). Se der para baixar, prefira embutir uma versão pequena (até ~30 KB) como `data:image/jpeg;base64,...`, porque links morrem. Se não achar uma imagem que sirva, ou se a busca não estiver disponível, faça o desenho abaixo.
+   - **`sketch`** (ou quando não achar imagem): escreva em `sketch` um SVG simples, como um desenho rápido a lápis em papel amarelado e antigo (papiro): `viewBox="0 0 90 120"`, um retângulo de fundo `#efe2bf`, traços `#5a4a3a` de espessura 1 a 1,6, `stroke-linecap="round"`, `fill="none"`, poucas linhas, sem texto nem cor. Só o essencial que identifica o item (silhueta e um traço marcante: o capacete, a capa, a torre, a espada). Só `<svg>`, `<rect>`, `<path>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`, `<g>`: sem script, links ou imagens; o render recusa o que fugir disso.
+   - Registre em **Imagens** no `analysis` quantas são de referência, quantas são desenhos e quais itens ficaram sem.
+8. **Relatório curto:** quantos capítulos foram (re)analisados, os alertas mais graves, quantos alertas a verificação derrubou, o que mudou desde a última vez (o render imprime "desde DATA: N alerta(s) novo(s), M resolvido(s)" quando há versão anterior), e entregue o `map.html` gerado pelo script como arquivo para baixar. Sempre arquivo, nunca artifact: não recrie nem copie o HTML num artifact, porque ele seria reescrito à mão e pode sair diferente ou cortado. Entregue também o `story.json` **depois do render** (ele grava ali a base da próxima comparação) como arquivo para baixar e diga ao autor que, anexando ele na próxima conversa junto com o texto, a análise continua de onde parou em vez de recomeçar. Não cole o JSON.
 
 ## Análise focada
 
@@ -84,6 +132,7 @@ O foco escolhido no passo 0 muda **quanto** você escreve sobre um tipo, não o 
 - **concepts**: O que é · Como move o livro (onde aparece e o que muda) · Impactos (no argumento, nos personagens, nas tramas) · O que o autor quis dizer · O que representa · Referências externas.
 - **plots**: Onde começa · Como se desenrola (os passos, por capítulo) · Quem participa e com que papel · Relação com os conceitos · Como termina (ou por que fica em aberto).
 - **places** (`locations`, e os tempos em `focus_notes`): O que é o lugar (ou a época) · Relação com personagens, tramas e conceitos · Referências externas · Curiosidades. Para os tempos (épocas, períodos, a data em que a história se passa, a época do autor), escreva uma seção de `focus_notes` por período, citando os capítulos.
+- **standard** (o padrão, A6): os tópicos de **characters** para os personagens `main` e `secondary` e os de **plots** para todas as tramas, em versão curta (2 a 3 frases por tópico); `focus_notes` com 2 seções ("Quem move a história", "Como as tramas se cruzam").
 - **general**: sem `deep`; o `about` de cada item basta.
 
 Regras do dossiê:
@@ -96,20 +145,21 @@ Regras do dossiê:
 - **Definir ou mudar o final:** grave em `ending` (texto livre) e refaça os passos 4 e 6. O efeito dominó são os alertas `ending`.
 - **Correção manual** ("a doutora e Ana são a mesma pessoa", "Clara não some, ela viaja"): edite `story.json` (junte ids, marque `exit`, etc.), ponha `"confirmed": true` no item e **verifique a mudança**: refaça o passo 4 para os fios afetados e o passo 6, e diga se a correção resolveu o alerta ou criou outro.
 - **Nova regra** ("todo flashback precisa de data"): acrescente em `rules` e refaça os passos 4 e 6.
+- **"Esse alerta está errado"** ou **"verifique os alertas"** (de um `story.json` anexado, sem refazer a análise): rode o passo 7 com todos os alertas (ou só os que o autor apontou), aplique o veredito e desenhe de novo. Se o autor explicou o porquê ("o plano de Doom se resolve na última cena"), passe a explicação ao verificador junto com o alerta, mas a correção só entra se o texto confirmar.
 
 ## story.json
 
 Exemplo completo e válido em `SKILL_DIR/example/story.json`. Ids são slugs curtos e estáveis, únicos entre personagens, tramas e lugares (os três viram fios no mapa). Ids de cena curtos e por capítulo: `c3s2` = capítulo 3, cena 2.
 
 ```
-title, language ("pt" | "en"), form (book|script|transcript|notes|lyrics|film|episode, passo 0), device (desktop|mobile, passo 0), ending (texto | null)
+title, language ("pt" | "en" | outro código), languages ([principal, extras...], passo 0), translations ({código: sobreposição}, passo 7b), form (book|script|transcript|notes|lyrics|film|episode, passo 0), device (desktop|mobile, passo 0), images (web|sketch|none, passo 0), ending (texto | null)
 chapters:   [{id, order, title, hash, words}]   hash e words = o que o split imprimiu
 locations:  [{id, name}]
 characters: [{id, name, aliases[], role: main|secondary|minor|cited, kind?: person|animal|creature|group, exit?: scene_id, confirmed?, note?, about?,
               attributes: [{key, value, scene, change?: true}]}]
 plots:      [{id, name, status: open|resolved, resolved_in?: scene_id, note?, about?}]   note = o que você observou no fio (passo 4)
 concepts:   [{id, name, about?, note?, deep?}]    não ficção: as ideias centrais do livro (ver regras)
-focus:      general|characters|concepts|plots|places   o tipo de análise (passo 0)
+focus:      general|characters|concepts|plots|places|standard   o tipo de análise (passo 0)
 focus_notes: [{topic, text}]                     visão de conjunto do foco (ver "Análise focada")
 objects:    [{id, name, introduced: scene_id, used_in: [scene_id]}]
 promises:   [{id, text, opened: scene_id, resolved: scene_id | null}]
@@ -119,6 +169,7 @@ issues:     [{type, severity: high|medium|low, text, scenes[], threads[], sugges
 view:       {types: [char|plot|place|cite|idea]}   idea = conceitos            o que o mapa mostra ao abrir (passo 5)
 last_render: escrito pelo script a cada render (base para "o que mudou"); não edite nem apague
 (personagens, tramas, lugares e conceitos aceitam também `deep: [{topic, text}]`, o dossiê da análise focada)
+(personagens, lugares, conceitos e objetos aceitam `image` (https:// ou data:image;base64), `sketch` (SVG simples) e `image_credit`, passo 7c)
 analysis:   [{step, detail}]                      o roteiro da análise (fim do passo 6); com os `note` e as cenas, vira a página "Roteiro da análise" do mapa
 ```
 
@@ -143,4 +194,4 @@ Regras que alimentam as checagens automáticas:
 - `type` de issue: `contradiction`, `motivation`, `structure`, `repetition`, `rule`, `ending` (o mapa traduz esses nomes).
 - `text` de issue: escreva para quem nunca viu o catálogo. Diga o que o texto afirma num ponto, o que afirma no outro e por que não fecha, citando capítulos pelo título. Ex.: "No Capítulo 2, Ana tem olhos azuis; no Capítulo 9, castanhos. Nada explica a mudança." Nunca cite ids nem termos internos: `c3` pode ser o "Capítulo 2" quando o livro tem introdução. Vale para `chapters.title` (use o título como está no livro), `scenes.summary`, `text` e `suggestions`; o `render` recusa o arquivo se achar um id de capítulo ou cena nesses textos.
 - Se a história não tem cronologia interna (ensaio, tratado, poesia), omita `time`: o botão Cronologia fica desativado.
-- Escreva `text`, `summary` e `suggestions` no idioma da história.
+- Escreva `text`, `summary` e `suggestions` no idioma principal (`language`); os outros idiomas vão em `translations` (passo 7b).
