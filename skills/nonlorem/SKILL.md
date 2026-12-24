@@ -39,6 +39,12 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
    ```
    Grave em `form` (`book`, `script`, `transcript`, `notes`, `lyrics`, `film`, `episode`). Isso muda as palavras do mapa (livro/roteiro, capítulo/sequência), então nunca deixe de gravar: sem `form`, o mapa diz "livro". Se o `story.json` anexado já tem `form`, só diga qual é ("Da última vez: Roteiro").
    Grave a resposta do tipo de análise em `focus` (`general`, `characters`, `concepts`, `plots`, `places`). Se o autor anexou um `story.json` com `focus`, pergunte assim mesmo e diga qual foi o da última vez ("Da última vez foi Personagens; mantenho?"). Toda análise inclui a parte Geral (catálogo, alertas, mapa); o foco **acrescenta** profundidade no tipo escolhido, descrita em "Análise focada" abaixo. Na mesma mensagem, faça também a pergunta do passo 5 se for a primeira análise da história, para o autor responder as duas de uma vez.
+   Na mesma mensagem, pergunte também **onde o mapa vai ser lido**:
+   ```
+   Onde você vai abrir o mapa?
+   1. Computador  2. Celular (em pé e deitado)
+   ```
+   Grave em `device` (`desktop`, `mobile`). Os dois se ajustam a qualquer tamanho de tela; `mobile` abre direto no mapa e muda o toque: filtros recolhidos, tocar num fio soma ou tira (não existe Ctrl no celular), áreas de toque maiores, pinça para zoom, painel embaixo em pé e na lateral deitado. Se o `story.json` anexado já tem `device`, só diga qual é ("Da última vez: Celular").
 
 1. **Texto puro.** txt/md/fountain servem como estão. srt (legendas): `python3 SKILL_DIR/nonlorem.py srt arquivo.srt --out nonlorem/manuscript.txt` tira números, tempos e tags, junta cada fala numa linha, deixa uma linha em branco nas pausas longas (3 s ou mais), boas candidatas a quebra de sequência, e imprime o palpite de tipo (passo 0). Vários episódios de uma temporada: passe todos, na ordem (`ep1.srt ep2.srt ...`); cada um vira um capítulo `# nome-do-arquivo`, que você pode renomear para o título do episódio. lrc (letras de música sincronizadas): `python3 SKILL_DIR/nonlorem.py lrc faixa1.lrc faixa2.lrc --out nonlorem/manuscript.txt`, com as faixas na ordem do álbum; tira tempos e metadados, repete o refrão onde ele toca, separa estrofes com linha em branco e abre cada música com `# Título` (do `[ti:]` ou do nome do arquivo). Letra sem tempos (txt) serve como está: ponha `# Título` antes de cada música. Numa música só, insira `# Parte N` (en: `# Part N`) a cada bloco de estrofes que muda a cena ou o tempo. Como extrair uma letra está em "Letra de música" (Regras). docx: `pandoc -t plain` ou leia com suas ferramentas. pdf: `pdftotext -layout` ou leia com suas ferramentas. fdx é XML: extraia os `<Text>`. Salve em `nonlorem/manuscript.txt`. Se o texto não tiver títulos de capítulo (roteiros, transcrições), insira linhas `# Sequência N` (em inglês, `# Sequence N`; em anotações, `# Seção N` / `# Section N`) nas quebras naturais.
    - **Tire o que não é história:** folha de rosto, ficha catalográfica, dedicatória, sumário e índice remissivo. As linhas do sumário parecem títulos e virariam capítulos falsos. Notas, prefácios e introduções ficam.
@@ -96,7 +102,7 @@ Regras do dossiê:
 Exemplo completo e válido em `SKILL_DIR/example/story.json`. Ids são slugs curtos e estáveis, únicos entre personagens, tramas e lugares (os três viram fios no mapa). Ids de cena curtos e por capítulo: `c3s2` = capítulo 3, cena 2.
 
 ```
-title, language ("pt" | "en"), form (book|script|transcript|notes|lyrics|film|episode, passo 0), ending (texto | null)
+title, language ("pt" | "en"), form (book|script|transcript|notes|lyrics|film|episode, passo 0), device (desktop|mobile, passo 0), ending (texto | null)
 chapters:   [{id, order, title, hash, words}]   hash e words = o que o split imprimiu
 locations:  [{id, name}]
 characters: [{id, name, aliases[], role: main|secondary|minor|cited, kind?: person|animal|creature|group, exit?: scene_id, confirmed?, note?, about?,

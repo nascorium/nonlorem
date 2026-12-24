@@ -142,6 +142,7 @@ def lrc_to_text(lrc, name=''):
     return (f'# {title}\n\n' if title else '') + body + '\n'
 
 
+DEVICES = ('desktop', 'mobile')  # where the map will mostly be read; mobile = phone layout and touch at any size
 FOCUS = ('general', 'characters', 'concepts', 'plots', 'places')
 FORMS = ('book', 'script', 'transcript', 'notes', 'lyrics', 'film', 'episode')  # changes the map's words (livro/roteiro, capítulo/sequência)
 
@@ -213,6 +214,8 @@ def validate(s):
         errs.append(f'focus: use um de {FOCUS}')
     if s.get('form', 'book') not in FORMS:
         errs.append(f'form: use um de {FORMS}')
+    if s.get('device', 'desktop') not in DEVICES:
+        errs.append(f'device: use um de {DEVICES}')
     if not sections(s.get('focus_notes', [])):
         errs.append('focus_notes: deve ser uma lista de {"topic": texto, "text": texto}')
     # the reader never sees chapter/scene ids ("c3" is chapter 2 when the book has an intro); catch them leaking into text

@@ -51,6 +51,7 @@ assert nl.srt_to_text(srt) == 'Clara: Quem está aí?\n\nSilêncio.\n', repr(nl.
 lrc = '[ti:Clara]\n[ar:Banda]\n[00:05.00]Ela partiu\n[00:10.00][00:30.00]Volta, <00:11.00>Clara\n[00:20.00]\n[00:21.00]Ninguém viu\n'
 assert nl.lrc_to_text(lrc, 'faixa1') == '# Clara\n\nEla partiu\nVolta, Clara\n\nNinguém viu\nVolta, Clara\n', repr(nl.lrc_to_text(lrc))  # chorus repeats at each time
 assert nl.lrc_to_text('[00:01.00]Oi\n', 'faixa1').startswith('# faixa1')  # no [ti:]: file name
+assert nl.validate(dict(s, device='mobile')) == [] and any('device' in e for e in nl.validate(dict(s, device='tablet')))
 assert nl.validate(dict(s, form='lyrics')) == [] and nl.validate(dict(s, form='film')) == []
 cue = lambda n, a, b, x: f'{n}\n00:{a} --> 00:{b}\n{x}\n\n'
 sung = cue(1, '00:01,000', '00:03,000', '♪ Volta ♪') + cue(2, '00:03,500', '00:05,000', '♪ Volta ♪')

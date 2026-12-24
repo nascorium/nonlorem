@@ -2,14 +2,15 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NonLorem</title>
 <style>
   /* book/paper: cream page, ink-brown text, thin warm rules, book serif for titles and names */
   :root { --ink: #2b2620; --ink2: #6b6153; --rule: #ddd3c0; --paper: #f8f3e8; --card: #fffdf7; --soft: #efe7d6; --accent: #a4262c;
           --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
   body { margin: 0; font: 14px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper);
-         display: grid; grid-template: auto auto auto auto 1fr auto / minmax(0, 1fr); height: 100vh; }
+         display: grid; grid-template: auto auto auto auto 1fr auto / minmax(0, 1fr); height: 100vh; height: 100dvh; box-sizing: border-box;
+         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }  /* dvh: phone address bars */
   header { padding: 14px 24px 10px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
   h1 { font: 600 24px/1.15 var(--serif); margin: 0 10px 0 0; }
   button { font: inherit; padding: 4px 12px; min-height: 32px; border: 1px solid var(--rule); background: var(--card); border-radius: 6px; cursor: pointer; color: var(--ink); transition: background .15s, border-color .15s; }
@@ -72,7 +73,8 @@
   #page-body table.heat th.row, #page-body table.heat td.row { width: auto; text-align: left; padding-right: 10px; white-space: nowrap; }
   #page-body table.heat td.cell { border: 1px solid var(--paper); }
   #page-body .gl { margin: 4px 0 14px; }
-  #map { overflow: auto; flex: 1; min-width: 0; }
+  #map { overflow: auto; flex: 1; min-width: 0; touch-action: pan-x pan-y; }  /* one finger scrolls, two pinch (handled in JS) */
+  .namebg { fill: var(--paper); }
   header .spacer { flex: 1; }
   .main { grid-row: 5; } footer { grid-row: 6; }  /* fixed rows: hiding the bars above leaves their rows empty instead of shifting the map */
   body.nobar .stats, body.nobar .bars, body.nobar .status { display: none; }
@@ -142,43 +144,53 @@
   text.plot { font-style: italic; } text.axis { font-weight: 600; font-size: calc(14px * var(--fs, 1)); } text.chap { font-size: calc(11px * var(--fs, 1)); fill: var(--ink2); }
   text.chaptop { font-size: calc(12px * var(--fs, 1)); }
   .edge { stroke: var(--ink2); stroke-linecap: round; }
+  .axisbg { fill: var(--paper); stroke: var(--rule); }
   .netnode, text.netlab { cursor: grab; touch-action: none; } .netnode { stroke: var(--paper); stroke-width: 1.5; }
-  svg.focus .edge:not(.on):not(.ind) { display: none; }
-  svg.focus .edge.ind { stroke-dasharray: 2 5; opacity: .6; }
-  svg.focus .netnode.nb2, svg.focus text.netlab.nb2 { opacity: .55; }
-  svg.focus .netnode:not(.on):not(.nb):not(.nb2), svg.focus text.netlab:not(.on):not(.nb):not(.nb2) { opacity: .12; }
+  svg.focus .edge:not(.on) { display: none; }
+  svg.focus .netnode.on { stroke: var(--ink); stroke-width: 3; } svg.focus text.netlab.on { font-weight: 700; }
+  svg.focus .netnode.nb:not(.on), svg.focus text.netlab.nb:not(.on) { opacity: .4; }
+  svg.focus .netnode:not(.on):not(.nb), svg.focus text.netlab:not(.on):not(.nb) { opacity: .1; }
   .galaxy, .galname { cursor: move; touch-action: none; }
   .mark { cursor: pointer; } .mark circle { transition: r .15s; } .mark:hover circle, .mark.sel circle { r: 9px; stroke-width: 3.5px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-  /* phones: compact chrome, big touch targets, panels as bottom sheets */
-  @media (max-width: 700px) {
-    header { padding: 8px 10px 6px; gap: 6px 8px; }
-    h1 { font-size: 18px; flex: 1 1 100%; }
-    .ending { display: none; }
-    button, details > summary, select { min-height: 40px; }
-    details > summary { display: inline-flex; align-items: center; }
-    [role="group"] > button { padding: 4px 10px; }
-    .stats { padding: 0 10px 8px; gap: 2px 12px; font-size: 12px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
-    .stats b { font-size: 14px; }
-    .bar { padding: 6px 10px; gap: 6px 8px; }
-    .bar .spacer { display: none; }
-    #types { flex-wrap: wrap; gap: 4px 12px; }
-    #here-l { flex: 1 1 100%; flex-wrap: wrap; } #here { flex: 1; width: auto; } #here-val { min-width: 0; flex: 1 1 100%; }
-    #upto { max-width: 55vw; }
-    #tlab, #zlab, #zoom, #tval { display: none; }
-    .status { padding: 6px 10px; font-size: 12px; }
-    .pop, #pick-body, .menu-body { left: 8px; right: 8px; max-height: 60vh; }
-    #help-body { left: 8px; right: 8px; }
-    #dlg { position: fixed; left: 0; right: 0; bottom: 0; max-height: 60vh; z-index: 6; border-left: 0; border-top: 1px solid var(--rule);
-           box-shadow: 0 -8px 24px rgba(60, 45, 20, .18); border-radius: 12px 12px 0 0; }
-    #page { padding: 12px 14px 40px; }
-    #page-body h1 { font-size: 24px; }
-    #page-body table.pace, #page-body table.heat { display: block; overflow-x: auto; }
-    footer { padding: 6px 8px 8px; }
-    .strip-head { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
-    #prev, #next { display: none; }
-    .issue { flex-basis: 82vw; }
-  }
+  /* phones (body.phone: story.device = "mobile", a narrow window or a phone on its side): compact chrome, big touch targets, panels as bottom sheets */
+  body.phone header { padding: 8px 10px 6px; gap: 6px 8px; }
+  body.phone h1 { font-size: 18px; flex: 1 1 100%; }
+  body.phone .ending { display: none; }
+  body.phone button, body.phone details > summary, body.phone select { min-height: 40px; }
+  body.phone details > summary { display: inline-flex; align-items: center; }
+  body.phone [role="group"] > button { padding: 4px 10px; }
+  body.phone .stats { padding: 0 10px 8px; gap: 2px 12px; font-size: 12px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  body.phone .stats b { font-size: 14px; }
+  body.phone .bar { padding: 6px 10px; gap: 6px 8px; }
+  body.phone .bar .spacer { display: none; }
+  body.phone #types { flex-wrap: wrap; gap: 4px 12px; }
+  body.phone #here-l { flex: 1 1 100%; flex-wrap: wrap; } body.phone #here { flex: 1; width: auto; } body.phone #here-val { min-width: 0; flex: 1 1 100%; }
+  body.phone #upto { max-width: 55vw; }
+  body.phone #tlab, body.phone #zlab, body.phone #zoom, body.phone #tval { display: none; }
+  body.phone .status { padding: 6px 10px; font-size: 12px; }
+  body.phone .pop, body.phone #pick-body, body.phone .menu-body { left: 8px; right: 8px; max-height: 60vh; }
+  body.phone #help-body { left: 8px; right: 8px; }
+  body.phone #dlg { position: fixed; left: 0; right: 0; bottom: 0; max-height: 60vh; z-index: 6; border-left: 0; border-top: 1px solid var(--rule);
+         box-shadow: 0 -8px 24px rgba(60, 45, 20, .18); border-radius: 12px 12px 0 0; }
+  body.phone #page { padding: 12px 14px 40px; }
+  body.phone #page-body h1 { font-size: 24px; }
+  body.phone #page-body table.pace, body.phone #page-body table.heat { display: block; overflow-x: auto; }
+  body.phone footer { padding: 6px 8px 8px; }
+  body.phone .strip-head { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  body.phone .strip-head > * { flex: none; } body.phone .filters { flex-wrap: nowrap; }  /* one scrolling row, not a column of checkboxes */
+  body.phone #prev, body.phone #next { display: none; }
+  body.phone .issue { flex-basis: 82vw; }
+  /* phone on its side: little height, so one header row, no stats or caption, the panel on the right instead of a bottom sheet */
+  body.land header { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
+  body.land h1 { flex: 0 1 auto; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28vw; }
+  body.land .stats, body.land #caption { display: none; }
+  body.land button, body.land details > summary, body.land select { min-height: 36px; }
+  body.land #dlg { top: 0; left: auto; width: min(380px, 46vw); max-height: none; border-radius: 12px 0 0 12px; border-top: 0; border-left: 1px solid var(--rule); }
+  body.land .issue { flex-basis: 44vw; } body.land .clamp { -webkit-line-clamp: 2; }
+  /* mobile mode: fingers, not a mouse */
+  body.mobile path.hit { stroke-width: 26px; }
+  body.mobile .mark circle { r: 9px; }
 </style>
 </head>
 <body>
@@ -292,7 +304,7 @@ const L = {
         pgIdea: 'conceito',
         pick: n => n ? `Mostrando só ${n} fio(s)` : 'Mostrar só alguns fios', clear: 'Desmarcar todos',
         reset: 'Restaurar visão', resetTip: 'Volta tipos, fios, filtros de alertas e zoom ao padrão',
-        hl: names => `Destacados: ${names}. Ctrl+clique soma ou tira um fio; clique num espaço vazio para limpar.`,
+        hl: (names, net) => `Destacados: ${names}. ${net ? "Clique" : "Ctrl+clique"} soma ou tira um fio; clique num espaço vazio para limpar.`,
         hlHint: '',
         touch: n => n ? `Se tocam em ${n} cena(s), marcadas em azul.` : 'Não se tocam em nenhuma cena.',
         capGrid: '<b>Como ler:</b> o eixo do meio é o {w}, cena a cena (3.2 = {u} 3, cena 2). <b>Tramas ■ e conceitos ▲ ficam acima</b>; <b>personagens ●, lugares ◆ e citações ○ abaixo</b>. Cada <b>traço vertical</b> é uma cena e liga tudo o que está nela. ◯ é um conflito (clique para abrir). <b>Clique num nome</b> para destacá-lo; Ctrl+clique soma outros.',
@@ -316,7 +328,7 @@ const L = {
         nLeft: 'Nomes à esquerda', nLeftTip: 'Todos os fios começam na margem esquerda, com o nome ao lado', nPath: 'Nomes no caminho', nPathTip: 'Cada fio começa na primeira cena em que aparece; o nome se repete ao longo dele',
         grid: 'Grade', gridTip: 'Uma linha por fio, uma coluna por cena: o mais fácil de ler', threadsV: 'Fios', threadsTip: 'Os fios se aproximam quando se encontram: bom para poucos fios',
         net: 'Rede', netTip: 'Nuvem de relações: quem aparece junto com quem, sem linha do tempo', shared: n => `${n} cena(s) juntos`,
-        capNet: '<b>Como ler:</b> cada ponto é um personagem ●, trama ■, conceito ▲, lugar ◆ ou citação ○; o <b>tamanho</b> e o número entre parênteses são as cenas em que aparece. Cada tipo forma uma <b>galáxia</b>. Uma <b>linha</b> liga dois fios que dividem cenas: quanto mais grossa, mais cenas juntos, e mais perto eles ficam. <b>Arraste um ponto</b> e ele fica onde você soltar; arraste o <b>nome da galáxia</b> para mover o grupo (↺ desfaz). <b>Clique num ponto</b>: ligações diretas cheias, indiretas pontilhadas, o resto some.',
+        capNet: '<b>Como ler:</b> cada ponto é um personagem ●, trama ■, conceito ▲, lugar ◆ ou citação ○; o <b>tamanho</b> e o número entre parênteses são as cenas em que aparece. Cada tipo forma uma <b>galáxia</b>. Uma <b>linha</b> liga dois fios que dividem cenas: quanto mais grossa, mais cenas juntos, e mais perto eles ficam. <b>Arraste um ponto</b> e ele fica onde você soltar; arraste o <b>nome da galáxia</b> para mover o grupo (↺ desfaz). <b>Clique num ponto</b>: aparecem só as ligações diretas dele; os vizinhos ficam esmaecidos e o resto some. Clique em outros pontos para somar as ligações deles; clique de novo para tirar.',
         selTitle: 'Fios destacados', first: 'Primeira aparição', last: 'Última aparição', count: n => `Aparece em ${n} cena(s)`,
         gap: (n, a, b) => `Maior ausência: ${n} cena(s), entre ${a} e ${b}`, noGap: 'Sem ausências: aparece em cenas seguidas',
         together: n => `Juntos em ${n} cena(s)`, never: 'Nunca aparecem na mesma cena.',
@@ -324,7 +336,7 @@ const L = {
         helpBody: ['<b>Símbolos:</b> ● personagem · ■ trama · ▲ conceito · ◆ lugar · ○ citação (alguém só mencionado, que não age). O número entre parênteses é quantas cenas o fio tem até o ponto que o mapa mostra.',
                    '<b>Grade</b> (padrão): o eixo do meio é o {w}, cena a cena (3.2 = {u} 3, cena 2; no alto, {us} em faixas alternadas). Acima, tramas e conceitos; abaixo, personagens, lugares e citações. Cada marca é uma aparição, e o traço vertical liga tudo o que está na mesma cena.',
                    '<b>Fios</b>: cada fio corre da esquerda (início do {w}) para a direita (fim). Trecho forte = presente; fino e claro = ausente. A cápsula junta os fios de uma mesma cena. <b>A altura não significa nada.</b> <b>Agrupar por tipo</b> separa os fios em faixas; <b>Nomes à esquerda / no caminho</b> muda onde os nomes aparecem.',
-                   '<b>Rede</b>: só relações, sem linha do tempo. Cada tipo forma uma galáxia (personagens à esquerda). O tamanho do ponto são as cenas; a linha liga quem divide cenas (mais grossa, mais cenas) e quem divide mais fica mais perto. Arraste um ponto e ele fica onde você soltar; arraste o nome da galáxia para mover o grupo. Ao clicar num ponto, as ligações diretas ficam cheias, as indiretas (pelos vizinhos) pontilhadas, e o resto some.',
+                   '<b>Rede</b>: só relações, sem linha do tempo. Cada tipo forma uma galáxia (personagens à esquerda). O tamanho do ponto são as cenas; a linha liga quem divide cenas (mais grossa, mais cenas) e quem divide mais fica mais perto. Arraste um ponto e ele fica onde você soltar; arraste o nome da galáxia para mover o grupo. Ao clicar num ponto, aparecem só as ligações diretas dele, com os vizinhos esmaecidos; cada clique em outro ponto soma as ligações dele, e clicar de novo tira.',
                    '<b>Clique</b> num nome ou ponto para destacá-lo e abrir a ficha: quem é, primeira e última aparição, maior ausência e, se houver, o dossiê da análise focada. <b>Ctrl+clique</b> soma fios e mostra as cenas em que se encontram. Clique num espaço vazio para limpar.',
                    '<b>Escolher o que ver:</b> os tipos na barra ligam e desligam categorias. <b>Mostrar só alguns fios</b> escolhe fios um a um ou uma categoria inteira ("todos"), com a opção de trazer junto quem aparece com eles. <b>Mostrar tudo</b> volta tudo.',
                    '<b>Andar pelo {w}:</b> <b>Onde estou</b> mostra o {w} até a cena escolhida, e os fios surgem conforme entram na história. <b>Li até</b> corta no ponto escolhido e esconde também alertas, notas e dossiês que contariam o resto: um mapa sem spoiler. <b>Narrativa</b> segue a ordem de leitura; <b>Cronologia</b>, a ordem em que os fatos acontecem.',
@@ -369,7 +381,7 @@ const L = {
         pgIdea: 'concept',
         pick: n => n ? `Showing only ${n} thread(s)` : 'Show only some threads', clear: 'Uncheck all',
         reset: 'Reset view', resetTip: 'Resets types, threads, alert filters and zoom',
-        hl: names => `Highlighted: ${names}. Ctrl+click adds or removes a thread; click an empty spot to clear.`,
+        hl: (names, net) => `Highlighted: ${names}. ${net ? "Click" : "Ctrl+click"} adds or removes a thread; click an empty spot to clear.`,
         hlHint: '',
         touch: n => n ? `They meet in ${n} scene(s), marked in blue.` : 'They never meet.',
         capGrid: '<b>How to read:</b> the middle axis is the {w}, scene by scene (3.2 = {u} 3, scene 2). <b>Plots ■ and concepts ▲ sit above</b>; <b>characters ●, places ◆ and citations ○ below</b>. Each <b>vertical stroke</b> is a scene and joins everything in it. ◯ is a conflict (click to open). <b>Click a name</b> to highlight it; Ctrl+click adds others.',
@@ -393,7 +405,7 @@ const L = {
         nLeft: 'Names on the left', nLeftTip: 'Every thread starts at the left margin, with its name beside it', nPath: 'Names along the way', nPathTip: 'Each thread starts at its first scene; its name repeats along it',
         grid: 'Grid', gridTip: 'One row per thread, one column per scene: the easiest to read', threadsV: 'Threads', threadsTip: 'Threads come together when they meet: good for a few threads',
         net: 'Network', netTip: 'Cloud of relations: who appears with whom, no timeline', shared: n => `${n} scene(s) together`,
-        capNet: '<b>How to read:</b> each point is a character ●, plot ■, concept ▲, place ◆ or citation ○; its <b>size</b> and the number in parentheses are the scenes it appears in. Each kind forms a <b>galaxy</b>. A <b>line</b> joins two threads that share scenes: the thicker, the more scenes together, and the closer they sit. <b>Drag a point</b> and it stays where you drop it; drag a <b>galaxy name</b> to move the group (↺ undoes). <b>Click a point</b>: direct links solid, indirect ones dotted, the rest disappears.',
+        capNet: '<b>How to read:</b> each point is a character ●, plot ■, concept ▲, place ◆ or citation ○; its <b>size</b> and the number in parentheses are the scenes it appears in. Each kind forms a <b>galaxy</b>. A <b>line</b> joins two threads that share scenes: the thicker, the more scenes together, and the closer they sit. <b>Drag a point</b> and it stays where you drop it; drag a <b>galaxy name</b> to move the group (↺ undoes). <b>Click a point</b>: only its direct links show; its neighbors are dimmed and the rest fades out. Click other points to add their links; click again to remove.',
         selTitle: 'Highlighted threads', first: 'First appearance', last: 'Last appearance', count: n => `Appears in ${n} scene(s)`,
         gap: (n, a, b) => `Longest absence: ${n} scene(s), between ${a} and ${b}`, noGap: 'No absences: appears in consecutive scenes',
         together: n => `Together in ${n} scene(s)`, never: 'They never share a scene.',
@@ -401,7 +413,7 @@ const L = {
         helpBody: ['<b>Symbols:</b> ● character · ■ plot · ▲ concept · ◆ place · ○ citation (someone only mentioned, who does not act). The number in parentheses is how many scenes the thread has up to the point the map shows.',
                    '<b>Grid</b> (default): the middle axis is the {w}, scene by scene (3.2 = {u} 3, scene 2; {us} sit on top, in alternating bands). Plots and concepts above; characters, places and citations below. Each mark is an appearance, and the vertical stroke joins everything in the same scene.',
                    '<b>Threads</b>: each thread runs from left (start of the {w}) to right (end). Strong stretch = present; thin and light = absent. The capsule wraps the threads of one scene. <b>Height means nothing.</b> <b>Group by kind</b> splits the threads into bands; <b>Names on the left / along the way</b> moves the names.',
-                   '<b>Network</b>: relations only, no timeline. Each kind forms a galaxy (characters on the left). Point size is scenes; a line joins threads that share scenes (thicker, more scenes) and those sharing more sit closer. Drag a point and it stays where you drop it; drag a galaxy name to move the group. Clicking a point keeps its direct links solid, its indirect ones (through neighbors) dotted, and hides the rest.',
+                   '<b>Network</b>: relations only, no timeline. Each kind forms a galaxy (characters on the left). Point size is scenes; a line joins threads that share scenes (thicker, more scenes) and those sharing more sit closer. Drag a point and it stays where you drop it; drag a galaxy name to move the group. Clicking a point shows only its direct links, with its neighbors dimmed; each click on another point adds its links, and clicking again removes them.',
                    '<b>Click</b> a name or point to highlight it and open its card: who it is, first and last appearance, longest absence and, if any, the focused-analysis dossier. <b>Ctrl+click</b> adds threads and shows the scenes where they meet. Click empty space to clear.',
                    '<b>Choosing what to see:</b> the kinds on the bar switch categories on and off. <b>Show only some threads</b> picks threads one by one or a whole category ("all"), optionally bringing along whatever appears with them. <b>Show all</b> brings everything back.',
                    '<b>Walking through the {w}:</b> <b>Where I am</b> shows the {w} up to the chosen scene, and threads appear as they enter the story. <b>Read up to</b> cuts at the chosen {u} and also hides alerts, notes and dossiers that would tell the rest: a spoiler-free map. <b>Narrative</b> follows reading order; <b>Chronology</b>, the order in which events happen.',
@@ -669,13 +681,20 @@ function draw() {
   // where the highlighted (or else the picked) threads touch: scenes holding two or more of them
   const group = hl.size ? hl : picked;
   const touch = group.size >= 2 ? cols.filter((sc, i) => [...group].filter(id => present[i].has(id)).length >= 2).map(sc => sc.id) : [];
-  $('touch').textContent = (hl.size ? L.hl([...hl].map(id => tById[id]?.name).join(', ')) + ' ' : hl.size || picked.size ? '' : L.hlHint)
+  $('touch').textContent = (hl.size ? L.hl([...hl].map(id => tById[id]?.name).join(', '), shape === 'net' || MOBILE) + ' ' : hl.size || picked.size ? '' : L.hlHint)
                            + (group.size >= 2 ? L.touch(touch.length) : '');
 
   const AX = maxY + 34, H = AX + 90, W = LEFT + cols.length * colw + RIGHT;
   // viewBox keeps drawing in fixed units; zoom only changes the rendered size
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W * zoom, height: H * zoom, role: 'img', 'aria-label': L[view], style: `--fs:${k}` });
   const x = i => LEFT + i * colw;
+  // Fios: the scene axis lives in its own group, pinned to the bottom of the visible map while scrolling (pinAxis)
+  const axg = grid ? svg : el('g', { class: 'axisbar' }, svg);
+  const axBot = view === 'narrative' ? AX + 36 : H - 24;  // bottom of the pinned bar; the caption below it stays put
+  if (!grid) { el('rect', { x: 0, y: AX - 16, width: W, height: axBot - AX + 16, class: 'axisbg' }, axg); axg.dataset.bottom = axBot; }
+  // names on the left live in their own group too, pinned to the left edge while scrolling sideways
+  const nmg = grid || leftNames ? el('g', { class: 'namebar' }, svg) : svg;
+  if (nmg !== svg) el('rect', { x: 0, y: 0, width: grid ? LEFT - colw / 2 : x(0) - 4, height: H, class: 'namebg' }, nmg);
   const sceneLabel = sc => `${chapters[sc.chapter]?.order ?? '?'}.${sceneNo[sc.id]}`;  // same label in both views, so a scene keeps its name when the order changes
   // narrative: every other chapter gets a shaded band, so chapter boundaries read as vertical stripes
   const band = sc => view === 'narrative' && chapOrder(sc.chapter) % 2 === 0 ? ' band' : '';
@@ -683,7 +702,7 @@ function draw() {
     const r = el('rect', { class: 'col' + band(sc) + (touch.includes(sc.id) ? ' touch' : ''), x: x(i) - colw / 2, y: 0, width: colw, height: AX, 'data-scene': sc.id }, svg);
     const time = sc.time_label ? ` · ${sc.time_label}` : '';
     el('title', {}, r, `${chapters[sc.chapter]?.title || ''} · ${L.scene} ${sceneNo[sc.id]}${time}\n${sc.summary || ''}`);
-    if (!grid) el('text', { x: x(i), y: AX, 'text-anchor': 'middle' }, svg, sceneLabel(sc));
+    if (!grid) el('text', { x: x(i), y: AX, 'text-anchor': 'middle' }, axg, sceneLabel(sc));
   });
   // second axis row: chapter brackets (narrative) or time labels (chronology)
   if (view === 'narrative') {
@@ -692,10 +711,10 @@ function draw() {
       while (b + 1 < cols.length && cols[b + 1].chapter === cols[a].chapter) b++;
       const x0 = x(a) - colw / 2 + 3, x1 = x(b) + colw / 2 - 3, title = chapters[cols[a].chapter]?.title || '';
       if (!slant) {  // Fios: chapter brackets below the map
-        el('path', { d: `M${x0} ${AX + 8}v6H${x1}v-6`, stroke: '#9aa0a6', fill: 'none' }, svg);
+        el('path', { d: `M${x0} ${AX + 8}v6H${x1}v-6`, stroke: '#9aa0a6', fill: 'none' }, axg);
         const max = Math.max(3, Math.floor((x1 - x0) / (6.5 * k)));
         const short = title.length > max ? title.slice(0, max - 1) + '…' : title;
-        el('title', {}, el('text', { x: (x0 + x1) / 2, y: AX + 28, 'text-anchor': 'middle', class: 'chap' }, svg, short), title);
+        el('title', {}, el('text', { x: (x0 + x1) / 2, y: AX + 28, 'text-anchor': 'middle', class: 'chap' }, axg, short), title);
       } else {
         const tx = x(a) - 4, ty = TOP + CH - 6;
         el('path', { d: `M${x0} ${ty + 4}H${x1}`, class: 'chapline' }, svg);
@@ -706,7 +725,7 @@ function draw() {
     }
   } else {
     cols.forEach((sc, i) => el('text', { x: x(i), y: AX + 20, 'text-anchor': 'start', class: 'chap',
-                                         transform: `rotate(30 ${x(i)} ${AX + 20})` }, svg, sc.time_label || ''));
+                                         transform: `rotate(30 ${x(i)} ${AX + 20})` }, axg, sc.time_label || ''));
   }
   el('text', { x: LEFT - colw / 2, y: H - 12, class: 'axis' }, svg, view === 'chrono' ? L.axisC : L.axisN);
 
@@ -739,7 +758,7 @@ ${sc.summary || ''}`);
       el('title', {}, m, `${t.name} · ${chapters[cols[i].chapter]?.title || ''} · ${L.scene} ${sceneNo[cols[i].id]}`);
     }
   }
-  for (const [kind, y] of heads) el('text', { x: 8, y: y + 4, class: 'axis' }, svg, `${L.kinds[kind]} ${L.mark[kind]}`);
+  for (const [kind, y] of heads) el('text', { x: 8, y: y + 4, class: 'axis' }, nmg, `${L.kinds[kind]} ${L.mark[kind]}`);
 
   if (!grid) for (const kind of ['plot', 'idea', 'place', 'cite', 'char']) for (const t of live.filter(t => t.kind === kind)) {
     const [f, l] = span[t.id];
@@ -793,10 +812,10 @@ ${sc.summary || ''}`);
   const boxes = [];
   const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   if (grid) for (const t of live) {
-    el('text', { x: LEFT - colw / 2 - 8, y: Y[t.id][0] + 4 * k, 'text-anchor': 'end', class: lc(t), 'data-hit': t.id, style: 'cursor:pointer' }, svg, label(t));
+    el('text', { x: LEFT - colw / 2 - 8, y: Y[t.id][0] + 4 * k, 'text-anchor': 'end', class: lc(t), 'data-hit': t.id, style: 'cursor:pointer' }, nmg, label(t));
   }
   else if (leftNames) for (const t of live) {
-    el('text', { x: x(0) - 12, y: Y[t.id][0] + 4 * k, 'text-anchor': 'end', class: lc(t), 'data-hit': t.id, style: 'cursor:pointer' }, svg, label(t));
+    el('text', { x: x(0) - 12, y: Y[t.id][0] + 4 * k, 'text-anchor': 'end', class: lc(t), 'data-hit': t.id, style: 'cursor:pointer' }, nmg, label(t));
   }
   else for (const t of live) {
     const [f, l] = span[t.id];
@@ -809,6 +828,9 @@ ${sc.summary || ''}`);
       txt.remove();
     }
   }
+  if (nmg !== svg) svg.appendChild(nmg);
+  if (!grid) svg.appendChild(axg);  // last, so they cover the threads they slide over
+  pinAxis();
   applyFilter();
   select(selected, false);
 }
@@ -889,19 +911,17 @@ function drawNet(shown, present, k, lc) {
                  el('text', { class: 'axis galname', 'text-anchor': 'middle', fill: COLORS[kd][0], 'data-g': kd }, svg, `${L.kinds[kd]} ${L.mark[kd]}`)];
     el('title', {}, halos[kd][1], L.galTip);
   }
-  // after a click: links of the selection stay solid, links of its neighbors (indirect relations) turn dotted, the rest disappear
-  const nb = new Set(), nb2 = new Set(), lines = [], nodes = [];
+  // after a click: only the selection's direct links stay; its neighbors show dimmed, the rest fade out
+  const nb = new Set(), lines = [], nodes = [];
   for (const [i, j] of E) { if (hl.has(ids[i])) nb.add(ids[j]); if (hl.has(ids[j])) nb.add(ids[i]); }
-  for (const [i, j] of E) { if (nb.has(ids[i])) nb2.add(ids[j]); if (nb.has(ids[j])) nb2.add(ids[i]); }
-  for (const id of [...hl, ...nb]) nb2.delete(id);
   for (const [i, j, c] of E) {
-    const on = hl.has(ids[i]) || hl.has(ids[j]), ind = !on && (nb.has(ids[i]) || nb.has(ids[j]));
-    const ln = el('line', { class: 'edge' + (on ? ' on' : ind ? ' ind' : ''), 'stroke-width': 1 + 6 * c / maxW, 'stroke-opacity': (0.3 + 0.6 * c / maxW) * (kOf[i] === kOf[j] ? 1 : 0.35) }, svg);
+    const on = hl.has(ids[i]) || hl.has(ids[j]);
+    const ln = el('line', { class: 'edge' + (on ? ' on' : ''), 'stroke-width': 1 + 6 * c / maxW, 'stroke-opacity': (0.3 + 0.6 * c / maxW) * (kOf[i] === kOf[j] ? 1 : 0.35) }, svg);
     el('title', {}, ln, `${tById[ids[i]].name} — ${tById[ids[j]].name}: ${L.shared(c)}`);
     lines.push(ln);
   }
   ids.forEach((id, i) => {
-    const t = tById[id], r0 = rr[i], cls = 'netnode' + (nb.has(id) ? ' nb' : nb2.has(id) ? ' nb2' : ''), g = el('g', { 'data-i': i }, svg);
+    const t = tById[id], r0 = rr[i], cls = 'netnode' + (nb.has(id) ? ' nb' : ''), g = el('g', { 'data-i': i }, svg);
     const m = t.kind === 'plot' ? el('rect', { x: -r0 * .9, y: -r0 * .9, width: r0 * 1.8, height: r0 * 1.8 }, g)
             : t.kind === 'place' ? el('rect', { x: -r0 * .75, y: -r0 * .75, width: r0 * 1.5, height: r0 * 1.5, transform: 'rotate(45)' }, g)
             : t.kind === 'cite' ? el('circle', { r: r0 }, g)
@@ -910,7 +930,7 @@ function drawNet(shown, present, k, lc) {
     m.setAttribute('class', cls); m.dataset.t = id;
     if (t.kind === 'cite') m.setAttribute('style', `fill:var(--paper);stroke:${t.color};stroke-width:2.5;stroke-dasharray:3 2`); else m.setAttribute('fill', t.color);  // cited: hollow dashed ring
     el('title', {}, m, `${L.kinds[t.kind]}: ${t.name} · ${L.count(cnt[id])}`);
-    el('text', { y: r0 + 14 * k, 'text-anchor': 'middle', class: 'netlab ' + lc(t) + (nb.has(id) ? ' nb' : nb2.has(id) ? ' nb2' : ''), 'data-t': id }, g, label(t));
+    el('text', { y: r0 + 14 * k, 'text-anchor': 'middle', class: 'netlab ' + lc(t) + (nb.has(id) ? ' nb' : ''), 'data-t': id }, g, label(t));
     nodes.push(g);
   });
   function paint() {
@@ -966,7 +986,7 @@ function drawNet(shown, present, k, lc) {
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
   paint();
   $('caption').innerHTML = L.capNet;  // fixed string from L, never story data
-  $('touch').textContent = hl.size ? L.hl([...hl].map(id => tById[id]?.name).join(', ')) : L.hlHint;
+  $('touch').textContent = hl.size ? L.hl([...hl].map(id => tById[id]?.name).join(', '), shape === 'net' || MOBILE) : L.hlHint;
   $('map').replaceChildren(svg);
   if (alpha > 0) run();
 }
@@ -1300,8 +1320,20 @@ function fold(btn, cls, open, shut) {
   btn.textContent = on ? open : shut; btn.setAttribute('aria-expanded', String(!on));
   requestAnimationFrame(draw);  // the map got a new size
 }
+// layout: "device" chosen before the analysis; desktop maps still turn phone-like in a narrow window or a phone on its side
+const MOBILE = S.device === 'mobile', narrowQ = matchMedia('(max-width: 700px)'), sideQ = matchMedia('(orientation: landscape) and (max-height: 520px)');
+function layout() {
+  document.body.classList.toggle('mobile', MOBILE);
+  document.body.classList.toggle('phone', MOBILE || narrowQ.matches || sideQ.matches);
+  document.body.classList.toggle('land', sideQ.matches);
+}
+layout();
+for (const q of [narrowQ, sideQ]) q.addEventListener('change', () => { layout(); requestAnimationFrame(draw); });
 $('t-bar').textContent = L.foldBar;
-if (matchMedia('(max-width: 700px)').matches && !location.hash.includes('ui=')) fold($('t-bar'), 'nobar', L.unfoldBar, L.foldBar);
+if (document.body.classList.contains('phone') && !location.hash.includes('ui=')) {  // phones open on the map: filters folded, and alerts too when lying down
+  fold($('t-bar'), 'nobar', L.unfoldBar, L.foldBar);
+  if (sideQ.matches) fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);
+}
 $('t-bar').onclick = () => fold($('t-bar'), 'nobar', L.unfoldBar, L.foldBar);
 $('t-issues').textContent = L.foldIss; $('t-issues').title = L.foldIssTip; $('t-issues').onclick = () => fold($('t-issues'), 'noissues', L.unfoldIss, L.foldIss);
 // focused analysis (chosen before the reading): overview, then the dossier of each item, the chosen kind first
@@ -1361,12 +1393,38 @@ function setZoom(z) {
   $('zval').textContent = Math.round(zoom * 100) + '%';
 }
 $('zoom').oninput = e => setZoom(e.target.value / 100);
+// pinch with two fingers to zoom the map; one finger still scrolls
+const spread = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+let pinch0 = null;
+$('map').addEventListener('touchstart', e => { if (e.touches.length === 2) pinch0 = [spread(e.touches), zoom]; }, { passive: true });
+$('map').addEventListener('touchmove', e => {
+  if (e.touches.length !== 2 || !pinch0) return;
+  e.preventDefault();
+  const z = pinch0[1] * spread(e.touches) / pinch0[0];
+  if (Math.abs(z - zoom) >= 0.1) setZoom(z);  // redraw only in 10% steps
+}, { passive: false });
+$('map').addEventListener('touchend', e => { if (e.touches.length < 2) pinch0 = null; });
 $('zin').onclick = () => setZoom(zoom + 0.1);
 $('zout').onclick = () => setZoom(zoom - 0.1);
 $('zfit').onclick = () => {
   const [, , W, H] = document.querySelector('#map svg').getAttribute('viewBox').split(' ').map(Number);
   setZoom(Math.floor(Math.min($('map').clientWidth / W, $('map').clientHeight / H) * 10) / 10);
 };
+// Fios: keep the scene axis at the bottom of what is visible, however many threads push it down
+function pinAxis() {
+  const map = $('map'), svg = map.querySelector('svg'), g = svg?.querySelector('.axisbar'), n = svg?.querySelector('.namebar');
+  if (!g && !n) return;
+  const H = +svg.getAttribute('viewBox').split(' ')[3], s = svg.getBoundingClientRect(), m = map.getBoundingClientRect(), u = s.height / H;
+  if (g) {
+    const bottom = Math.min(m.top + map.clientTop + map.clientHeight, innerHeight, s.bottom);  // above the horizontal scrollbar
+    g.setAttribute('transform', `translate(0 ${Math.min(0, (bottom - s.top) / u - +g.dataset.bottom)})`);
+  }
+  if (n) n.setAttribute('transform', `translate(${Math.max(0, (m.left + map.clientLeft - s.left) / u)} 0)`);  // and the names at the left edge
+}
+$('map').addEventListener('scroll', pinAxis);
+addEventListener('scroll', pinAxis);
+addEventListener('resize', pinAxis);
+
 // click a thread to highlight it, Ctrl/Cmd+click to add or remove; click empty space to clear highlight and close the panel
 // menus (thread picker, help) close when clicking anywhere outside them
 document.addEventListener('click', e => document.querySelectorAll('details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
@@ -1376,7 +1434,7 @@ $('map').addEventListener('click', e => {
   const hit = e.target.closest('[data-hit], [data-t]');
   const id = hit?.dataset.hit || hit?.dataset.t;
   if (!id) { hl.clear(); $('dlg').hidden = true; selected = -1; draw(); return; }
-  if (e.ctrlKey || e.metaKey) hl.has(id) ? hl.delete(id) : hl.add(id);
+  if (e.ctrlKey || e.metaKey || shape === 'net' || MOBILE) hl.has(id) ? hl.delete(id) : hl.add(id);
   else if (hl.size === 1 && hl.has(id)) hl.clear();
   else { hl.clear(); hl.add(id); }
   $('dlg').hidden = true; selected = -1;
