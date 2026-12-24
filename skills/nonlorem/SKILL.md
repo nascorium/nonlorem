@@ -24,41 +24,58 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
 ## Fluxo (primeira análise ou revisão)
 
 0. **Perguntas antes da análise. Obrigatório, sempre, antes de ler o texto.** Não comece a extrair (nem converta o arquivo, exceto o comando `srt` para o palpite da pergunta B) sem a resposta, mesmo que o pedido pareça claro. Mande **todas as perguntas numa mensagem só** e espere.
-   **Códigos obrigatórios:** cada pergunta tem uma letra e cada opção o código letra + número (A1, A2, B1...). Nunca numere as opções só com números: respostas como "1 2" ficam ambíguas entre perguntas. A **última opção** das perguntas A e D é o padrão recomendado; marque o padrão de cada pergunta com "(padrão)". O autor pode responder só "padrão" para aceitar todos. Se a resposta ficar ambígua (código que não existe, duas opções onde só cabe uma), pergunte de novo só o que ficou em aberto. Use exatamente este formato, trocando o palpite da pergunta B e as opções de D em não ficção:
-   ```
-   Responda com os códigos (ex.: A6 B6 C1 D5 E1 E2 F1) ou só "padrão" para aceitar o recomendado em todas.
+   **Códigos obrigatórios:** cada pergunta tem uma letra e cada opção o código letra + número (A1, A2, B1...). Nunca numere as opções só com números: respostas como "1 2" ficam ambíguas entre perguntas. A **última opção** das perguntas A e D é o padrão recomendado; marque o padrão de cada pergunta com "· *padrão*". O autor pode responder só "padrão" para aceitar todos. Se a resposta ficar ambígua (código que não existe, duas opções onde só cabe uma), pergunte de novo só o que ficou em aberto. Use exatamente este formato, trocando o palpite da pergunta B e as opções de D em não ficção:
+   **Envie como texto normal (markdown), nunca dentro de bloco de código:** bloco de código vira letra de máquina, não quebra linha e corta no celular. Uma opção por linha, pergunta em negrito, linha em branco entre perguntas. Modelo (copie o conteúdo entre as linhas `---`, sem elas):
 
-   A. Que tipo de análise você quer?
-      A1. Geral: continuidade, pontas soltas e contradições de tudo
-      A2. Personagens: quem são, importância, personalidade, desenvolvimento, relações, referências e curiosidades
-      A3. Conceitos: o que cada conceito é, como move o livro, impactos e o que o autor quis dizer
-      A4. Tramas: onde cada trama começa, como se desenrola, quem participa e a relação com os conceitos
-      A5. Lugares e tempos: cada lugar e época, sua relação com personagens, tramas e conceitos, referências e curiosidades
-      A6. Padrão: o geral, com profundidade em personagens e tramas (padrão)
+   ---
 
-   B. Tipo de texto: parece um filme (legenda de 2 h, diálogo entre várias pessoas). Confirma?
-      B1. Livro  B2. Roteiro  B3. Transcrição  B4. Anotações  B5. Letra de música  B6. Filme  B7. Episódio de série
-      (padrão: o palpite acima)
+   Responda com os códigos, por exemplo **A6 B6 C1 D5 E1 F1**, ou só **padrão** para aceitar o recomendado em todas.
 
-   C. Onde você vai abrir o mapa?
-      C1. Computador (padrão)  C2. Celular (em pé e deitado)
+   **A. Que tipo de análise você quer?**
+   - **A1** Geral: continuidade, pontas soltas e contradições de tudo
+   - **A2** Personagens: quem são, importância, personalidade, desenvolvimento, relações, referências e curiosidades
+   - **A3** Conceitos: o que cada conceito é, como move o livro, impactos e o que o autor quis dizer
+   - **A4** Tramas: onde cada trama começa, como se desenrola, quem participa e a relação com os conceitos
+   - **A5** Lugares e tempos: cada lugar e época, sua relação com personagens, tramas e conceitos, referências e curiosidades
+   - **A6** Padrão: o geral, com profundidade em personagens e tramas · *padrão*
 
-   D. O que o mapa deve mostrar ao abrir? (pode escolher mais de um)
-      D1. Personagens  D2. Tramas  D3. Lugares  D4. Todos  D5. Personagens e tramas (padrão)
+   **B. Tipo de texto:** parece um filme (legenda de 2 h, diálogo entre várias pessoas). Confirma?
+   - **B1** Livro
+   - **B2** Roteiro
+   - **B3** Transcrição
+   - **B4** Anotações
+   - **B5** Letra de música
+   - **B6** Filme · *padrão (o palpite)*
+   - **B7** Episódio de série
 
-   E. Em que idioma(s) o mapa deve sair? (pode escolher mais de um; o primeiro é o principal)
-      E1. Português  E2. English  E3. Outro: ___
-      (padrão: o idioma do texto)
+   **C. Onde você vai abrir o mapa?**
+   - **C1** Computador · *padrão*
+   - **C2** Celular (em pé e deitado)
 
-   F. Quer imagens de personagens, lugares, citações, objetos e conceitos no painel de cada um?
-      F1. Sim: imagem de referência e, quando não achar, um desenho a lápis (padrão)
-      F2. Só desenhos a lápis
-      F3. Sem imagens
-   ```
+   **D. O que o mapa mostra ao abrir?** (pode escolher mais de um)
+   - **D1** Personagens
+   - **D2** Tramas
+   - **D3** Lugares
+   - **D4** Todos
+   - **D5** Personagens e tramas · *padrão*
+
+   **E. Idioma do mapa?** (pode escolher mais de um; o primeiro é o principal)
+   - **E1** Português · *padrão (idioma do texto)*
+   - **E2** English
+   - **E3** Outro: diga qual
+
+   **F. Imagens no painel de personagens, lugares, citações, objetos e conceitos?**
+   - **F1** Sim: imagem de referência ou, se não achar, desenho a lápis · *padrão*
+   - **F2** Só desenhos a lápis
+   - **F3** Sem imagens
+
+   ---
+
+   O `· *padrão*` vai na opção recomendada de cada pergunta: em B, no palpite; em E, no idioma do texto.
    - **A → `focus`** (`general`, `characters`, `concepts`, `plots`, `places`, `standard`). Toda análise inclui a parte Geral (catálogo, alertas, mapa); o foco **acrescenta** profundidade, descrita em "Análise focada". Se o `story.json` anexado já tem `focus`, pergunte assim mesmo e diga qual foi o da última vez ("Da última vez: A2 Personagens; mantenho?").
    - **B → `form`** (`book`, `script`, `transcript`, `notes`, `lyrics`, `film`, `episode`). Dê o palpite olhando só o nome do arquivo e a primeira página (cabeçalhos INT./EXT. ou CENA, falas centralizadas com o nome em maiúsculas = roteiro; tempos de fala ou "Fulano:" = transcrição; arquivos .lrc ou versos curtos com refrão = letra de música). **Legenda (.srt) pode ser de filme, de episódio de série ou só de uma música:** rode o comando `srt` do passo 1 antes de perguntar, porque ele imprime um palpite por arquivo (duração, falas com ♪, nome tipo `S01E02`); junte a isso o que o texto mostra (diálogo entre várias pessoas = filme/episódio; versos com refrão que volta = música). Letra de música também chega sem legenda nenhuma, como texto colado ou .txt. O `form` muda as palavras do mapa (livro/roteiro, capítulo/sequência), então nunca deixe de gravar: sem ele, o mapa diz "livro". Se o `story.json` anexado já tem `form`, só diga qual é.
    - **C → `device`** (`desktop`, `mobile`). Os dois se ajustam a qualquer tamanho de tela; `mobile` abre direto no mapa e muda o toque: filtros e alertas recolhidos, só um tipo de fio ligado, tocar num fio soma ou tira (não existe Ctrl no celular), áreas de toque maiores, pinça para zoom, painel embaixo em pé e na lateral deitado.
-   - **D → `view.types`** (`char`, `plot`, `place`, `idea`, `cite`; D5 = `["char", "plot"]`). Em não ficção, troque as opções por `D1. Conceitos  D2. Citações  D3. Personagens  D4. Todos  D5. Conceitos e citações (padrão)`. Só na primeira análise de uma história; nas revisões, pule D.
+   - **D → `view.types`** (`char`, `plot`, `place`, `idea`, `cite`; D5 = `["char", "plot"]`). Em não ficção, troque as opções por D1 Conceitos, D2 Citações, D3 Personagens, D4 Todos, D5 Conceitos e citações (padrão), no mesmo formato de lista. Só na primeira análise de uma história; nas revisões, pule D.
    - **E → `language` e `languages`.** O primeiro idioma é o principal: grave em `language` e escreva todo o catálogo nele. Mais de um: grave a lista em `languages` (o principal primeiro) e faça a tradução do passo 7b; o mapa ganha um seletor de idioma junto com os filtros. Botões e menus do mapa existem em português e inglês; outro idioma traduz o conteúdo e usa os menus em inglês.
    - **F → `images`** (`web`, `sketch`, `none`); as imagens entram no passo 7c.
    - Com um `story.json` anexado, as respostas anteriores viram o padrão de cada pergunta ("C1 (da última vez)").
@@ -120,7 +137,13 @@ Para versões e branches ("e se Clara morresse?"), recomende usar git na pasta: 
    Traduza tudo que o leitor vê; o que faltar aparece no idioma principal. Os alertas automáticos saem traduzidos sozinhos (em português e inglês). Nas revisões, atualize só a tradução do que mudou. Rode o `render`: ele valida cada idioma e acusa referência quebrada como `[en] ...`.
 7c. **Imagens (se `images` for `web` ou `sketch`).** Uma imagem pequena, em formato 3x4, para cada personagem `main`/`secondary` e cada `cited` importante, cada lugar, objeto e conceito. Ela só aparece no painel quando o item é selecionado.
    - **`web`:** procure uma imagem de referência na internet (o ator no papel, uma pintura, uma foto do lugar ou do objeto, uma ilustração do conceito). Não precisa ser da obra: pode ser uma referência histórica ou de outra obra que mostre o que era. Prefira acervos livres e estáveis (Wikimedia Commons: use o endereço direto do arquivo, `https://upload.wikimedia.org/...`) e grave em `image` (só `https://`) e a fonte e a licença em `image_credit` ("Wikimedia Commons, CC BY-SA 4.0"). Se der para baixar, prefira embutir uma versão pequena (até ~30 KB) como `data:image/jpeg;base64,...`, porque links morrem. Se não achar uma imagem que sirva, ou se a busca não estiver disponível, faça o desenho abaixo.
-   - **`sketch`** (ou quando não achar imagem): escreva em `sketch` um SVG simples, como um desenho rápido a lápis em papel amarelado e antigo (papiro): `viewBox="0 0 90 120"`, um retângulo de fundo `#efe2bf`, traços `#5a4a3a` de espessura 1 a 1,6, `stroke-linecap="round"`, `fill="none"`, poucas linhas, sem texto nem cor. Só o essencial que identifica o item (silhueta e um traço marcante: o capacete, a capa, a torre, a espada). Só `<svg>`, `<rect>`, `<path>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`, `<g>`: sem script, links ou imagens; o render recusa o que fugir disso.
+   - **`sketch`** (ou quando não achar imagem): escreva em `sketch` um SVG que pareça um **estudo a lápis fiel** em papel amarelado e antigo, feito por quem desenha bem: quem conhece o item tem de reconhecê-lo **sem ler o nome**. Rabisco genérico (boneco de palitos, um círculo com dois pontos, uma torre qualquer) não serve: nesse caso, refaça ou deixe sem imagem.
+     - **Fonte do desenho:** o que o texto diz do item (idade, rosto, cabelo, roupa, objetos que carrega, marcas) e, se for figura conhecida (ator no papel, personagem de quadrinho, lugar real, pintura), a aparência de referência dela. Antes de desenhar, anote para você 3 a 5 traços que distinguem o item dos outros do catálogo (ex.: Doom = máscara de metal com fendas, capuz, capa verde, armadura com rebites) e garanta que cada um aparece.
+     - **Composição:** personagem = busto de três quartos ou de frente (cabeça e ombros, cabeça ocupando um terço da altura), proporções reais de rosto (olhos na metade da cabeça, nariz e boca na posição certa); lugar = vista que o identifica, com horizonte e perspectiva; objeto = o objeto inteiro, em leve perspectiva, com o detalhe que o torna único; conceito = o símbolo ou cena que melhor o representa.
+     - **Traço de lápis:** `viewBox="0 0 90 120"`, fundo `<rect width="90" height="120" fill="#efe2bf"/>`, traços `#5a4a3a`, `fill="none"`, `stroke-linecap="round"`. Contorno principal com 1 a 1,4; detalhes internos (olhos, cabelo, dobras de roupa, texturas) com 0,4 a 0,8; sombras em **hachura** (linhas paralelas curtas, `stroke-opacity` 0,35 a 0,6) no lado oposto à luz. Curvas com `path` (comandos C/Q), não só retas; um ou outro traço repassado de leve, como lápis de verdade. Em geral 40 a 150 traços. Sem texto e sem cor.
+     - **Textura opcional** (dá o tremido do grafite): `<defs><filter id="p"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter></defs>` e `filter="url(#p)"` no `<g>` dos traços.
+     - **Confira antes de gravar:** se puder ver imagens (converter o SVG para PNG com uma ferramenta disponível, ou abrir no navegador), olhe o resultado; senão, releia o SVG e descreva para você o que se vê. Se não der para dizer o que é sem o nome, refaça uma vez com mais detalhe; se ainda falhar, deixe o item sem imagem.
+     - Só `<svg>`, `<defs>`, `<filter>`, `<feTurbulence>`, `<feDisplacementMap>`, `<rect>`, `<path>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`, `<polygon>`, `<g>`: sem script, links ou imagens, até 20 mil caracteres; o render recusa o que fugir disso.
    - Registre em **Imagens** no `analysis` quantas são de referência, quantas são desenhos e quais itens ficaram sem.
 8. **Relatório curto:** quantos capítulos foram (re)analisados, os alertas mais graves, quantos alertas a verificação derrubou, o que mudou desde a última vez (o render imprime "desde DATA: N alerta(s) novo(s), M resolvido(s)" quando há versão anterior), e entregue o `map.html` gerado pelo script como arquivo para baixar. Sempre arquivo, nunca artifact: não recrie nem copie o HTML num artifact, porque ele seria reescrito à mão e pode sair diferente ou cortado. Entregue também o `story.json` **depois do render** (ele grava ali a base da próxima comparação) como arquivo para baixar e diga ao autor que, anexando ele na próxima conversa junto com o texto, a análise continua de onde parou em vez de recomeçar. Não cole o JSON.
 

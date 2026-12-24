@@ -61,6 +61,7 @@
   #page-body ol.steps li { margin: 8px 0; }
   #page-body ol.scenes li { margin: 6px 0; }
   #page-body table.chaps { font-family: system-ui, sans-serif; }
+  #lang { font: inherit; padding: 5px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); color: var(--ink); }
   #upto { margin-left: 6px; max-width: 220px; font: inherit; padding: 3px 4px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); color: var(--ink); }
   .badge { font: 600 11px system-ui, sans-serif; padding: 0 6px; border-radius: 8px; border: 1px solid currentColor; margin-left: 6px; vertical-align: 2px; }
   .issue.done, .issue.ignored { opacity: .55; }
@@ -214,8 +215,8 @@
   <h1 id="title"></h1>
   <div role="group">
     <button id="s-grid" aria-pressed="false"></button>
-    <button id="s-threads" aria-pressed="false"></button>
-    <button id="s-net" aria-pressed="true"></button>
+    <button id="s-threads" aria-pressed="true"></button>
+    <button id="s-net" aria-pressed="false"></button>
   </div>
   <div role="group">
     <button id="v-narrative" aria-pressed="true"></button>
@@ -232,9 +233,9 @@
   <span id="types"></span>
   <button id="all"></button>
   <details id="pick"><summary id="pick-sum"></summary><div id="pick-body"></div></details>
-  <label id="lang-l" hidden><select id="lang" aria-label="Idioma / Language"></select></label>
   <label id="upto-l"><span id="upto-lab" class="muted"></span><select id="upto"></select></label>
   <span class="spacer"></span>
+  <label id="lang-l" hidden><select id="lang" aria-label="Idioma / Language"></select></label>
   <details id="pages" class="menu"><summary id="pages-sum"></summary><div class="menu-body">
     <button id="gloss" hidden></button>
     <button id="focus-pg" hidden></button>
@@ -246,9 +247,9 @@
 <!-- row 2: how it is drawn -->
 <div class="bar">
   <label id="here-l"><span id="here-lab" class="muted"></span><input type="range" id="here" min="1" step="1"><output id="here-val" class="muted"></output></label>
-  <span role="group" id="order" hidden><button id="o-count" aria-pressed="false"></button><button id="o-first" aria-pressed="true"></button></span>
-  <span role="group" id="names" hidden><button id="n-left" aria-pressed="true"></button><button id="n-path" aria-pressed="false"></button></span>
-  <button id="f-group" aria-pressed="false" hidden></button>
+  <span role="group" id="order"><button id="o-count" aria-pressed="false"></button><button id="o-first" aria-pressed="true"></button></span>
+  <span role="group" id="names"><button id="n-left" aria-pressed="true"></button><button id="n-path" aria-pressed="false"></button></span>
+  <button id="f-group" aria-pressed="false"></button>
   <span class="spacer"></span>
   <span class="zoom" id="text-group">
     <span id="tlab" class="muted"></span>
@@ -553,7 +554,7 @@ const scenesOf = (chId, id) => narr.filter(sc => sc.chapter === chId && (sc.loca
 const SEV = ['high', 'medium', 'low'], SEV_COLOR = { high: '#c0392b', medium: '#d68910', low: '#7f8c8d' };
 const issues = [...DATA.issues].sort((a, b) => SEV.indexOf(a.severity) - SEV.indexOf(b.severity));
 const GRID_COLW = 30, ROWH0 = 20;
-let shape = 'net', names = 'left', grouped = false, order = 'first';  // order: rows by most scenes, or by first appearance  // names: Fios labels at the left margin, or along each thread  // grid (one row per thread) reads best with many threads; 'threads' is the storyline view
+let shape = 'threads', names = 'left', grouped = false, order = 'first';  // order: rows by most scenes, or by first appearance  // names: Fios labels at the left margin, or along each thread  // grid (one row per thread) reads best with many threads; 'threads' is the storyline view
 const COLW = 96, GAP0 = 36, TIGHT0 = 16, TOP = 40, LEFT0 = 190, NS = 'http://www.w3.org/2000/svg';
 let view = 'narrative', selected = -1;
 const picked = new Set();
