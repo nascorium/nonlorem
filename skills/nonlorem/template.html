@@ -265,7 +265,7 @@
 const DATA = /*DATA*/null;
 const L = {
   pt: { narrative: 'Narrativa', chrono: 'Cronologia', noTime: 'Nenhuma cena tem data/momento (time): a cronologia seria igual à narrativa.',
-        axisN: 'Ordem de leitura →  (cada coluna é uma cena, numerada dentro de cada {u}; colchete = {u})', axisC: 'Cronologia interna da história →  (cada coluna é uma cena, ordenada pelo momento em que acontece; 3.2 = {u} 3, cena 2)',
+        axisN: 'Ordem de leitura →  (cada coluna é uma cena; 3.2 = {u} 3, cena 2; colchete = {u})', axisC: 'Cronologia interna da história →  (cada coluna é uma cena, ordenada pelo momento em que acontece; 3.2 = {u} 3, cena 2)',
         ending: 'Final planejado:', noEnding: 'Final planejado: nenhum definido.', issues: 'Pontas soltas e contradições', none: 'Nenhum alerta.',
         kinds: { plot: 'Tramas', char: 'Personagens', place: 'Lugares', cite: 'Citações', idea: 'Conceitos' }, pickAll: 'todos',
         galTip: 'Arraste o nome ou a nuvem para mover o grupo inteiro',
@@ -295,7 +295,7 @@ const L = {
         hl: names => `Destacados: ${names}. Ctrl+clique soma ou tira um fio; clique num espaço vazio para limpar.`,
         hlHint: '',
         touch: n => n ? `Se tocam em ${n} cena(s), marcadas em azul.` : 'Não se tocam em nenhuma cena.',
-        capGrid: '<b>Como ler:</b> o eixo do meio é o {w}, cena a cena (o número é a cena dentro de cada {u}). <b>Tramas ■ e conceitos ▲ ficam acima</b>; <b>personagens ●, lugares ◆ e citações ○ abaixo</b>. Cada <b>traço vertical</b> é uma cena e liga tudo o que está nela. ◯ é um conflito (clique para abrir). <b>Clique num nome</b> para destacá-lo; Ctrl+clique soma outros.',
+        capGrid: '<b>Como ler:</b> o eixo do meio é o {w}, cena a cena (3.2 = {u} 3, cena 2). <b>Tramas ■ e conceitos ▲ ficam acima</b>; <b>personagens ●, lugares ◆ e citações ○ abaixo</b>. Cada <b>traço vertical</b> é uma cena e liga tudo o que está nela. ◯ é um conflito (clique para abrir). <b>Clique num nome</b> para destacá-lo; Ctrl+clique soma outros.',
         capThreads: '<b>Como ler:</b> cada fio é um personagem, trama, conceito, lugar ou citação, da esquerda (início do {w}) para a direita (fim). Tramas são tubos, personagens linhas cheias, conceitos, lugares e citações linhas tracejadas. Trecho forte = presente; fino = ausente. Uma <b>cápsula</b> envolve os fios que estão juntos na mesma cena. <b>A altura não significa nada.</b> Use <b>Agrupar por tipo</b> para separar em faixas.',
         mark: { char: '●', plot: '■', place: '◆', cite: '○', idea: '▲' },
         related: 'Mostrar também tudo o que aparece junto com os fios marcados (nomes marcados em negrito)',
@@ -322,7 +322,7 @@ const L = {
         together: n => `Juntos em ${n} cena(s)`, never: 'Nunca aparecem na mesma cena.',
         help: 'Como ler o mapa', min: 'Ocultar', minTip: 'Oculta o painel e mantém o alerta marcado no mapa',
         helpBody: ['<b>Símbolos:</b> ● personagem · ■ trama · ▲ conceito · ◆ lugar · ○ citação (alguém só mencionado, que não age). O número entre parênteses é quantas cenas o fio tem até o ponto que o mapa mostra.',
-                   '<b>Grade</b> (padrão): o eixo do meio é o {w}, cena a cena (o número é a cena dentro de cada {u}; no alto, {us} em faixas alternadas). Acima, tramas e conceitos; abaixo, personagens, lugares e citações. Cada marca é uma aparição, e o traço vertical liga tudo o que está na mesma cena.',
+                   '<b>Grade</b> (padrão): o eixo do meio é o {w}, cena a cena (3.2 = {u} 3, cena 2; no alto, {us} em faixas alternadas). Acima, tramas e conceitos; abaixo, personagens, lugares e citações. Cada marca é uma aparição, e o traço vertical liga tudo o que está na mesma cena.',
                    '<b>Fios</b>: cada fio corre da esquerda (início do {w}) para a direita (fim). Trecho forte = presente; fino e claro = ausente. A cápsula junta os fios de uma mesma cena. <b>A altura não significa nada.</b> <b>Agrupar por tipo</b> separa os fios em faixas; <b>Nomes à esquerda / no caminho</b> muda onde os nomes aparecem.',
                    '<b>Rede</b>: só relações, sem linha do tempo. Cada tipo forma uma galáxia (personagens à esquerda). O tamanho do ponto são as cenas; a linha liga quem divide cenas (mais grossa, mais cenas) e quem divide mais fica mais perto. Arraste um ponto e ele fica onde você soltar; arraste o nome da galáxia para mover o grupo. Ao clicar num ponto, as ligações diretas ficam cheias, as indiretas (pelos vizinhos) pontilhadas, e o resto some.',
                    '<b>Clique</b> num nome ou ponto para destacá-lo e abrir a ficha: quem é, primeira e última aparição, maior ausência e, se houver, o dossiê da análise focada. <b>Ctrl+clique</b> soma fios e mostra as cenas em que se encontram. Clique num espaço vazio para limpar.',
@@ -342,7 +342,7 @@ const L = {
               places: 'lugares', objects: 'objetos', promises: 'promessas', unanswered: 'sem resposta', alerts: 'alertas', high: 'graves',
               kind: { animal: 'animais', creature: 'criaturas', group: 'grupos' } } },
   en: { narrative: 'Narrative', chrono: 'Chronology', noTime: 'No scene has a time: the chronology would equal the narrative.',
-        axisN: 'Reading order →  (each column is a scene, numbered within its {u}; bracket = {u})', axisC: 'Story-internal chronology →  (each column is a scene, ordered by when it happens; 3.2 = {u} 3, scene 2)',
+        axisN: 'Reading order →  (each column is a scene; 3.2 = {u} 3, scene 2; bracket = {u})', axisC: 'Story-internal chronology →  (each column is a scene, ordered by when it happens; 3.2 = {u} 3, scene 2)',
         ending: 'Planned ending:', noEnding: 'Planned ending: none defined.', issues: 'Loose ends and contradictions', none: 'No alerts.',
         kinds: { plot: 'Plots', char: 'Characters', place: 'Places', cite: 'Citations', idea: 'Concepts' }, pickAll: 'all',
         galTip: 'Drag the name or the cloud to move the whole group',
@@ -372,7 +372,7 @@ const L = {
         hl: names => `Highlighted: ${names}. Ctrl+click adds or removes a thread; click an empty spot to clear.`,
         hlHint: '',
         touch: n => n ? `They meet in ${n} scene(s), marked in blue.` : 'They never meet.',
-        capGrid: '<b>How to read:</b> the middle axis is the {w}, scene by scene (the number is the scene within its {u}). <b>Plots ■ and concepts ▲ sit above</b>; <b>characters ●, places ◆ and citations ○ below</b>. Each <b>vertical stroke</b> is a scene and joins everything in it. ◯ is a conflict (click to open). <b>Click a name</b> to highlight it; Ctrl+click adds others.',
+        capGrid: '<b>How to read:</b> the middle axis is the {w}, scene by scene (3.2 = {u} 3, scene 2). <b>Plots ■ and concepts ▲ sit above</b>; <b>characters ●, places ◆ and citations ○ below</b>. Each <b>vertical stroke</b> is a scene and joins everything in it. ◯ is a conflict (click to open). <b>Click a name</b> to highlight it; Ctrl+click adds others.',
         capThreads: '<b>How to read:</b> each thread is a character, plot, concept, place or citation, from left (start of the {w}) to right (end). Plots are tubes, characters solid lines, concepts, places and citations dashed lines. Strong stretch = present; thin = absent. A <b>capsule</b> wraps the threads that share a scene. <b>Height means nothing.</b> Use <b>Group by kind</b> to split them into bands.',
         mark: { char: '●', plot: '■', place: '◆', cite: '○', idea: '▲' },
         related: 'Also show everything that appears together with the checked threads (checked names in bold)',
@@ -399,7 +399,7 @@ const L = {
         together: n => `Together in ${n} scene(s)`, never: 'They never share a scene.',
         help: 'How to read the map', min: 'Hide', minTip: 'Hides the panel and keeps the alert marked on the map',
         helpBody: ['<b>Symbols:</b> ● character · ■ plot · ▲ concept · ◆ place · ○ citation (someone only mentioned, who does not act). The number in parentheses is how many scenes the thread has up to the point the map shows.',
-                   '<b>Grid</b> (default): the middle axis is the {w}, scene by scene (the number is the scene within its {u}; {us} sit on top, in alternating bands). Plots and concepts above; characters, places and citations below. Each mark is an appearance, and the vertical stroke joins everything in the same scene.',
+                   '<b>Grid</b> (default): the middle axis is the {w}, scene by scene (3.2 = {u} 3, scene 2; {us} sit on top, in alternating bands). Plots and concepts above; characters, places and citations below. Each mark is an appearance, and the vertical stroke joins everything in the same scene.',
                    '<b>Threads</b>: each thread runs from left (start of the {w}) to right (end). Strong stretch = present; thin and light = absent. The capsule wraps the threads of one scene. <b>Height means nothing.</b> <b>Group by kind</b> splits the threads into bands; <b>Names on the left / along the way</b> moves the names.',
                    '<b>Network</b>: relations only, no timeline. Each kind forms a galaxy (characters on the left). Point size is scenes; a line joins threads that share scenes (thicker, more scenes) and those sharing more sit closer. Drag a point and it stays where you drop it; drag a galaxy name to move the group. Clicking a point keeps its direct links solid, its indirect ones (through neighbors) dotted, and hides the rest.',
                    '<b>Click</b> a name or point to highlight it and open its card: who it is, first and last appearance, longest absence and, if any, the focused-analysis dossier. <b>Ctrl+click</b> adds threads and shows the scenes where they meet. Click empty space to clear.',
@@ -676,7 +676,7 @@ function draw() {
   // viewBox keeps drawing in fixed units; zoom only changes the rendered size
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W * zoom, height: H * zoom, role: 'img', 'aria-label': L[view], style: `--fs:${k}` });
   const x = i => LEFT + i * colw;
-  const sceneLabel = sc => view === 'chrono' ? `${chapters[sc.chapter]?.order ?? '?'}.${sceneNo[sc.id]}` : String(sceneNo[sc.id]);
+  const sceneLabel = sc => `${chapters[sc.chapter]?.order ?? '?'}.${sceneNo[sc.id]}`;  // same label in both views, so a scene keeps its name when the order changes
   // narrative: every other chapter gets a shaded band, so chapter boundaries read as vertical stripes
   const band = sc => view === 'narrative' && chapOrder(sc.chapter) % 2 === 0 ? ' band' : '';
   cols.forEach((sc, i) => {
