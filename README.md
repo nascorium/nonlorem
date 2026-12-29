@@ -4,6 +4,14 @@
 
 Assistente de continuidade para histórias, como skill do Claude. Você entrega um livro, roteiro, transcrição, legenda de filme ou série, letra de música ou anotações; ele cataloga personagens, tramas, objetos e promessas, desenha um **mapa de fios** (visão narrativa e cronológica) e aponta **pontas soltas, contradições** e o que impede o final planejado. Depois de uma revisão, refaz o mapa só com os capítulos alterados.
 
+![Rede de relações: personagens, tramas e lugares ligados por cenas em comum](docs/rede.png)
+
+| Fios (linha do tempo) | Fios com alertas |
+|---|---|
+| ![Fios: cada personagem e trama da esquerda para a direita, com a ficha do personagem](docs/fios.png) | ![Fios com pontas soltas e promessas sem resposta](docs/fios-alertas.png) |
+
+*Exemplo gerado a partir das legendas de um filme: rede de relações, fios por cena e o painel de pontas soltas e contradições. Fotos dos atores: Wikimedia Commons, com crédito na própria imagem.*
+
 Formatos: txt, md, fountain, srt (filme, episódio ou música, identificados automaticamente), lrc (letras de música), docx, pdf, fdx. O script usa só a biblioteca padrão do Python.
 
 ## Instalação
@@ -27,6 +35,14 @@ Peça em linguagem natural: "mapeie a continuidade do meu livro", "ache pontas s
 ## English
 
 NonLorem is a story-continuity assistant packaged as a Claude skill. Give it a book, screenplay, transcript, film or TV subtitles, song lyrics or notes; it catalogs characters, plotlines, objects and promises, draws a **thread map** (narrative and chronological views) and flags **loose ends, contradictions** and whatever blocks your planned ending. After a revision it only re-maps the changed chapters.
+
+![Network view: characters, plotlines and places linked by shared scenes](docs/rede.png)
+
+| Threads (timeline) | Threads with alerts |
+|---|---|
+| ![Threads: every character and plotline left to right, with a character card](docs/fios.png) | ![Threads with loose ends and unanswered promises](docs/fios-alertas.png) |
+
+*Example generated from a film's subtitles (the interface is shown in Portuguese): network view, per-scene threads and the loose-ends and contradictions panel. Actor photos: Wikimedia Commons, credited in the image.*
 
 Formats: txt, md, fountain, srt (film, episode or song, detected automatically), lrc (song lyrics), docx, pdf, fdx. The script uses only the Python standard library.
 
