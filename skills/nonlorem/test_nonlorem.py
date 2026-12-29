@@ -82,4 +82,26 @@ with tempfile.TemporaryDirectory() as d:
     got = json.loads(st.read_text(encoding='utf-8'))
     ana = next(c for c in got['characters'] if c['id'] == 'ana')
     assert ana['image'].startswith('data:image/png;base64,') and nl.validate(got) == [], nl.validate(got)  # name match ignores accents and case
+import zipfile
+with tempfile.TemporaryDirectory() as d:
+    ep = Path(d, 'livro.epub')
+    words = lambda n: ' '.join(['palavra'] * n)
+    with zipfile.ZipFile(ep, 'w') as z:
+        z.writestr('META-INF/container.xml', '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>')
+        z.writestr('OEBPS/content.opf', '<package xmlns="http://www.idpf.org/2007/opf"><manifest>'
+                   '<item id="n" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'
+                   '<item id="c" href="capa.xhtml" media-type="application/xhtml+xml"/>'
+                   '<item id="b" href="b%20um.xhtml" media-type="application/xhtml+xml"/>'
+                   '<item id="a" href="a.xhtml" media-type="application/xhtml+xml"/></manifest>'
+                   '<spine><itemref idref="n"/><itemref idref="c"/><itemref idref="a"/><itemref idref="b"/></spine></package>')
+        z.writestr('OEBPS/nav.xhtml', f'<html><body><h1>Sumário</h1><p>{words(40)}</p></body></html>')
+        z.writestr('OEBPS/capa.xhtml', '<html><body><h1>Capa</h1></body></html>')
+        z.writestr('OEBPS/a.xhtml', f'<html><body><h2>Primeiro</h2><p>Clara &amp; Davi. {words(30)}</p><p>Segundo parágrafo.</p><script>x</script></body></html>')
+        z.writestr('OEBPS/b um.xhtml', f'<html><body><h2>Segundo</h2><p>{words(25)}</p></body></html>')
+    got = nl.epub_to_text(str(ep))
+    assert got.startswith('# Primeiro\n\nClara & Davi.') and '\n\n# Segundo\n\n' in got, got  # spine order, title from heading, entities decoded
+    assert 'Sumário' not in got and 'Capa' not in got and 'x\n' not in got  # nav, cover and scripts dropped
+    out = Path(d, 'm.txt')
+    nl.cmd_epub(types.SimpleNamespace(epub=[str(ep)], out=str(out)))
+    assert out.read_text(encoding='utf-8') == got
 print('ok')

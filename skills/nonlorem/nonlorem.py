@@ -3,6 +3,7 @@
 
   python3 nonlorem.py srt legendas.srt [ep2.srt ...] --out nonlorem/manuscript.txt
   python3 nonlorem.py lrc faixa1.lrc [faixa2.lrc ...] --out nonlorem/manuscript.txt
+  python3 nonlorem.py epub livro.epub [livro2.epub ...] --out nonlorem/manuscript.txt
   python3 nonlorem.py split manuscript.txt --out nonlorem/chapters [--story nonlorem/story.json]
   python3 nonlorem.py render nonlorem/story.json [--out nonlorem/map.html]
   python3 nonlorem.py pics nonlorem/story.json Thor.jpg Doom.png ...   (or a folder)
@@ -15,8 +16,12 @@ import json
 import re
 import sys
 import unicodedata
+import xml.etree.ElementTree as ET
+import zipfile
 from collections import defaultdict
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 HERE = Path(__file__).parent
 
@@ -421,6 +426,68 @@ def cmd_srt(a):
     print(f'{len(text.split())} palavras, {text.count(chr(10) * 2)} pausas longas -> {a.out}')
 
 
+class _Html(HTMLParser):
+    """Plain text from one XHTML chapter; the first heading becomes the "# title" line."""
+    BLOCK = {'p', 'div', 'br', 'li', 'tr', 'blockquote', 'section', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.title, self.skip, self.head = [], '', 0, None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style'):
+            self.skip += 1
+        elif tag in ('h1', 'h2', 'h3') and not self.title and self.head is None:
+            self.head = []
+        if tag in self.BLOCK:
+            self.out.append('\n')
+
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style'):
+            self.skip = max(0, self.skip - 1)
+        elif tag in ('h1', 'h2', 'h3') and self.head is not None:
+            self.title, self.head = ' '.join(''.join(self.head).split()), 0  # 0: heading already taken
+        if tag in self.BLOCK:
+            self.out.append('\n')
+
+    def handle_data(self, data):
+        if self.skip:
+            return
+        (self.head if isinstance(self.head, list) else self.out).append(data)
+
+
+def epub_to_text(path):
+    # shortcut: no DRM, footnotes or images; a chapter shorter than 20 words (cover, title page) is dropped. Upgrade if real books need more.
+    with zipfile.ZipFile(path) as z:
+        opf_path = ET.fromstring(z.read('META-INF/container.xml')).find('.//{*}rootfile').get('full-path')
+        opf = ET.fromstring(z.read(opf_path))
+        base = opf_path.rpartition('/')[0]
+        items = {i.get('id'): i for i in opf.iterfind('.//{*}manifest/{*}item')}
+        chapters = []
+        for ref in opf.iterfind('.//{*}spine/{*}itemref'):
+            item = items.get(ref.get('idref'))
+            if item is None or 'nav' in (item.get('properties') or '') or 'html' not in (item.get('media-type') or ''):
+                continue
+            name = unquote(item.get('href')).split('#')[0]
+            h = _Html()
+            h.feed(z.read(f'{base}/{name}' if base else name).decode('utf-8', errors='replace'))
+            body = re.sub(r'\n\s*\n+', '\n\n', re.sub(r'[ \t]+', ' ', ''.join(h.out))).strip()
+            if len(body.split()) >= 20:
+                chapters.append((f'# {h.title}\n\n' if h.title else '') + body)
+    return '\n\n'.join(chapters) + '\n'
+
+
+def cmd_epub(a):
+    parts = []
+    for f in a.epub:
+        text = epub_to_text(f)
+        parts.append((f'# {Path(f).stem}\n\n' if len(a.epub) > 1 and not text.startswith('#') else '') + text)  # several books: one chapter each
+    text = '\n'.join(parts)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(text, encoding='utf-8')
+    print(f'{len(a.epub)} epub(s), {len(text.split())} palavras, {len(re.findall(r"^# ", text, re.M))} capítulos -> {a.out}')
+
+
 PIC_TYPES = {'.jpg': 'jpeg', '.jpeg': 'jpeg', '.png': 'png', '.gif': 'gif', '.webp': 'webp'}
 
 
@@ -500,6 +567,10 @@ def main():
     lp.add_argument('lrc', nargs='+')
     lp.add_argument('--out', required=True)
     lp.set_defaults(fn=cmd_lrc)
+    ep = sub.add_parser('epub', help='converte livros .epub (sem DRM) em texto puro, um capítulo por arquivo do livro')
+    ep.add_argument('epub', nargs='+')
+    ep.add_argument('--out', required=True)
+    ep.set_defaults(fn=cmd_epub)
     rp = sub.add_parser('render', help='valida, checa e desenha map.html')
     rp.add_argument('story')
     rp.add_argument('--out')

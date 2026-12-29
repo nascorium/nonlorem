@@ -12,7 +12,7 @@ NonLorem is a story-continuity assistant packaged as a Claude skill. Give it a b
 
 *Example generated from a film's subtitles: network view, per-scene threads and the loose-ends and contradictions panel. Actor photos: Wikimedia Commons, credited in the image.*
 
-Formats: txt, md, fountain, srt (film, episode or song, detected automatically), lrc (song lyrics), docx, pdf, fdx. The script uses only the Python standard library.
+Formats: txt, md, fountain, srt (film, episode or song, detected automatically), lrc (song lyrics), epub (DRM-free), docx, pdf, fdx. The script uses only the Python standard library.
 
 ## Install
 
@@ -40,7 +40,7 @@ MIT
 
 Assistente de continuidade para histórias, como skill do Claude. Você entrega um livro, roteiro, transcrição, legenda de filme ou série, letra de música ou anotações; ele cataloga personagens, tramas, objetos e promessas, desenha um **mapa de fios** (visão narrativa e cronológica) e aponta **pontas soltas, contradições** e o que impede o final planejado. Depois de uma revisão, refaz o mapa só com os capítulos alterados.
 
-Formatos: txt, md, fountain, srt (filme, episódio ou música, identificados automaticamente), lrc (letras de música), docx, pdf, fdx. O script usa só a biblioteca padrão do Python.
+Formatos: txt, md, fountain, srt (filme, episódio ou música, identificados automaticamente), lrc (letras de música), epub (sem DRM), docx, pdf, fdx. O script usa só a biblioteca padrão do Python.
 
 ### Instalação
 
