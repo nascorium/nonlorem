@@ -4,7 +4,7 @@
 
 NonLorem is a story-continuity assistant packaged as a Claude skill. Give it a book, screenplay, transcript, film or TV subtitles, song lyrics or notes; it catalogs characters, plotlines, objects and promises, draws a **thread map** (narrative and chronological views) and flags **loose ends, contradictions** and whatever blocks your planned ending. After a revision it only re-maps the changed chapters.
 
-![Network view: characters, plots and places linked by shared scenes, with character cards](docs/network.png)
+![Network view: characters, plots and places linked by shared scenes, with character cards](docs/network-view.png)
 
 | Threads and alerts | Character focus |
 |---|---|
