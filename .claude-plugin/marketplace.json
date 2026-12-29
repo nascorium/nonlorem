@@ -1,6 +1,7 @@
 {
   "name": "nonlorem",
   "owner": { "name": "nascorium" },
+  "description": "Story continuity assistant for Claude: thread map, loose ends, contradictions.",
   "plugins": [
     {
       "name": "nonlorem",

@@ -1,6 +1,6 @@
 ---
 name: nonlorem
-description: NonLorem, assistente de continuidade para histórias. Lê um livro, roteiro, transcrição, legenda de filme ou série, letra de música ou anotações, cataloga personagens, tramas, objetos e promessas, desenha um mapa de fios (visão narrativa e cronológica) e aponta pontas soltas, contradições e o que impede o final planejado. Refaz o mapa só com os capítulos alterados após revisões. Use quando o usuário pedir para mapear, analisar continuidade, achar furos de roteiro ou pontas soltas, atualizar o mapa da história, definir o final, ou falar em NonLorem. Also triggers in English: story map, plot holes, loose ends, continuity check, song lyrics, subtitles.
+description: "NonLorem, assistente de continuidade para histórias. Lê um livro, roteiro, transcrição, legenda de filme ou série, letra de música ou anotações, cataloga personagens, tramas, objetos e promessas, desenha um mapa de fios (visão narrativa e cronológica) e aponta pontas soltas, contradições e o que impede o final planejado. Refaz o mapa só com os capítulos alterados após revisões. Use quando o usuário pedir para mapear, analisar continuidade, achar furos de roteiro ou pontas soltas, atualizar o mapa da história, definir o final, ou falar em NonLorem. Also triggers in English: story map, plot holes, loose ends, continuity check, song lyrics, subtitles."
 ---
 
 # NonLorem
